@@ -1,0 +1,18 @@
+{
+    "total_papers": 162,
+    "original_chunks": 15504,
+    "excluded_page_numbers": 5,
+    "excluded_unicode_chunks": 4,
+    "retained_unicode_flagged_chunks": 6,
+    "total_excluded_chunks": 9,
+    "final_retrieval_chunks": 15495,
+    "retention_percentage": 99.942,
+    "average_chunk_length": 886.26,
+    "shortest_chunk": 58,
+    "longest_chunk": 1000,
+    "chunks_per_topic": {
+        "RAG": 4348,
+        "LLM": 5428,
+        "Agentic AI": 5719
+    }
+}

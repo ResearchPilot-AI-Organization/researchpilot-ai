@@ -1,0 +1,28 @@
+{
+    "total_papers": 162,
+    "total_documents": 3271,
+    "total_chunks": 15504,
+    "total_topics": 3,
+    "total_subtopics": 15,
+    "chunk_size": 1000,
+    "chunk_overlap": 200,
+    "average_chunk_length": 885.99,
+    "shortest_chunk": 2,
+    "longest_chunk": 1000,
+    "replacement_characters": 248,
+    "papers_per_topic": {
+        "RAG": 54,
+        "LLM": 56,
+        "Agentic AI": 52
+    },
+    "pages_per_topic": {
+        "RAG": 872,
+        "LLM": 1210,
+        "Agentic AI": 1189
+    },
+    "chunks_per_topic": {
+        "RAG": 4348,
+        "LLM": 5433,
+        "Agentic AI": 5723
+    }
+}

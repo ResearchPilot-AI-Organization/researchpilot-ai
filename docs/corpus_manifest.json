@@ -1,0 +1,1472 @@
+[
+    {
+        "paper_id": "2411.18583v1",
+        "title": "Automated Literature Review Using NLP Techniques and LLM-Based Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2411.18583v1",
+        "pdf_url": "https://arxiv.org/pdf/2411.18583v1",
+        "pdf_file": "2411.18583v1.pdf"
+    },
+    {
+        "paper_id": "2502.00306v2",
+        "title": "Riddle Me This! Stealthy Membership Inference for Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2502.00306v2",
+        "pdf_url": "https://arxiv.org/pdf/2502.00306v2",
+        "pdf_file": "2502.00306v2.pdf"
+    },
+    {
+        "paper_id": "2510.22344v1",
+        "title": "FAIR-RAG: Faithful Adaptive Iterative Refinement for Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2510.22344v1",
+        "pdf_url": "https://arxiv.org/pdf/2510.22344v1",
+        "pdf_file": "2510.22344v1.pdf"
+    },
+    {
+        "paper_id": "2601.05264v1",
+        "title": "Engineering the RAG Stack: A Comprehensive Review of the Architecture and Trust Frameworks for Retrieval-Augmented Generation Systems",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2601.05264v1",
+        "pdf_url": "https://arxiv.org/pdf/2601.05264v1",
+        "pdf_file": "2601.05264v1.pdf"
+    },
+    {
+        "paper_id": "2503.16581v1",
+        "title": "Investigating Retrieval-Augmented Generation in Quranic Studies: A Study of 13 Open-Source Large Language Models",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2503.16581v1",
+        "pdf_url": "https://arxiv.org/pdf/2503.16581v1",
+        "pdf_file": "2503.16581v1.pdf"
+    },
+    {
+        "paper_id": "2510.13860v2",
+        "title": "ShishuLM : Achieving Optimal and Efficient Parameterization with Low Attention Transformer Models",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2510.13860v2",
+        "pdf_url": "https://arxiv.org/pdf/2510.13860v2",
+        "pdf_file": "2510.13860v2.pdf"
+    },
+    {
+        "paper_id": "2611.03526v1",
+        "title": "Library of Layers (LoL): Adaptively Ordering Transformer Layers at Runtime",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2611.03526v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.03526v1",
+        "pdf_file": "2611.03526v1.pdf"
+    },
+    {
+        "paper_id": "2305.11194v1",
+        "title": "Vaxformer: Antigenicity-controlled Transformer for Vaccine Design Against SARS-CoV-2",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2305.11194v1",
+        "pdf_url": "https://arxiv.org/pdf/2305.11194v1",
+        "pdf_file": "2305.11194v1.pdf"
+    },
+    {
+        "paper_id": "2509.26507v1",
+        "title": "The Dragon Hatchling: The Missing Link between the Transformer and Models of the Brain",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2509.26507v1",
+        "pdf_url": "https://arxiv.org/pdf/2509.26507v1",
+        "pdf_file": "2509.26507v1.pdf"
+    },
+    {
+        "paper_id": "2602.12146v1",
+        "title": "Seq2Seq2Seq: Lossless Data Compression via Discrete Latent Transformers and Reinforcement Learning",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2602.12146v1",
+        "pdf_url": "https://arxiv.org/pdf/2602.12146v1",
+        "pdf_file": "2602.12146v1.pdf"
+    },
+    {
+        "paper_id": "2306.13501v1",
+        "title": "Knowledge-Infused Self Attention Transformers",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2306.13501v1",
+        "pdf_url": "https://arxiv.org/pdf/2306.13501v1",
+        "pdf_file": "2306.13501v1.pdf"
+    },
+    {
+        "paper_id": "2512.12483v3",
+        "title": "Mage: Cracking Elliptic Curve Cryptography with Cross-Axis Transformers",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2512.12483v3",
+        "pdf_url": "https://arxiv.org/pdf/2512.12483v3",
+        "pdf_file": "2512.12483v3.pdf"
+    },
+    {
+        "paper_id": "2310.11467v1",
+        "title": "Enhancing Binary Code Comment Quality Classification: Integrating Generative AI for Improved Accuracy",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2310.11467v1",
+        "pdf_url": "https://arxiv.org/pdf/2310.11467v1",
+        "pdf_file": "2310.11467v1.pdf"
+    },
+    {
+        "paper_id": "2407.01437v2",
+        "title": "Needle in the Haystack for Memory Based Large Language Models",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2407.01437v2",
+        "pdf_url": "https://arxiv.org/pdf/2407.01437v2",
+        "pdf_file": "2407.01437v2.pdf"
+    },
+    {
+        "paper_id": "2406.02592v1",
+        "title": "LOLAMEME: Logic, Language, Memory, Mechanistic Framework",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/2406.02592v1",
+        "pdf_url": "https://arxiv.org/pdf/2406.02592v1",
+        "pdf_file": "2406.02592v1.pdf"
+    },
+    {
+        "paper_id": "2310.07713v3",
+        "title": "InstructRetro: Instruction Tuning post Retrieval-Augmented Pretraining",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2310.07713v3",
+        "pdf_url": "https://arxiv.org/pdf/2310.07713v3",
+        "pdf_file": "2310.07713v3.pdf"
+    },
+    {
+        "paper_id": "2505.21958v1",
+        "title": "Resolving Knowledge Conflicts in Domain-specific Data Selection: A Case Study on Medical Instruction-tuning",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2505.21958v1",
+        "pdf_url": "https://arxiv.org/pdf/2505.21958v1",
+        "pdf_file": "2505.21958v1.pdf"
+    },
+    {
+        "paper_id": "2611.32294v1",
+        "title": "DAiSy: Online Data Selection by Adaptive Utility Estimation for LLM Pretraining",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2611.32294v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.32294v1",
+        "pdf_file": "2611.32294v1.pdf"
+    },
+    {
+        "paper_id": "2507.07817v2",
+        "title": "On the Effect of Instruction Tuning Loss on Generalization",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2507.07817v2",
+        "pdf_url": "https://arxiv.org/pdf/2507.07817v2",
+        "pdf_file": "2507.07817v2.pdf"
+    },
+    {
+        "paper_id": "2604.20329v3",
+        "title": "Image Generators are Generalist Vision Learners",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2604.20329v3",
+        "pdf_url": "https://arxiv.org/pdf/2604.20329v3",
+        "pdf_file": "2604.20329v3.pdf"
+    },
+    {
+        "paper_id": "2602.03633v1",
+        "title": "BIRDTurk: Adaptation of the BIRD Text-to-SQL Dataset to Turkish",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2602.03633v1",
+        "pdf_url": "https://arxiv.org/pdf/2602.03633v1",
+        "pdf_file": "2602.03633v1.pdf"
+    },
+    {
+        "paper_id": "2406.10221v3",
+        "title": "Long Story Short: Story-level Video Understanding from 20K Short Films",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2406.10221v3",
+        "pdf_url": "https://arxiv.org/pdf/2406.10221v3",
+        "pdf_file": "2406.10221v3.pdf"
+    },
+    {
+        "paper_id": "2310.00492v3",
+        "title": "From Language Modeling to Instruction Following: Understanding the Behavior Shift in LLMs after Instruction Tuning",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2310.00492v3",
+        "pdf_url": "https://arxiv.org/pdf/2310.00492v3",
+        "pdf_file": "2310.00492v3.pdf"
+    },
+    {
+        "paper_id": "2402.12847v2",
+        "title": "Instruction-tuned Language Models are Better Knowledge Learners",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2402.12847v2",
+        "pdf_url": "https://arxiv.org/pdf/2402.12847v2",
+        "pdf_file": "2402.12847v2.pdf"
+    },
+    {
+        "paper_id": "2412.00631v2",
+        "title": "ROSE: A Reward-Oriented Data Selection Framework for LLM Task-Specific Instruction Tuning",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2412.00631v2",
+        "pdf_url": "https://arxiv.org/pdf/2412.00631v2",
+        "pdf_file": "2412.00631v2.pdf"
+    },
+    {
+        "paper_id": "2512.17983v1",
+        "title": "Parameter-Efficient Fine-Tuning for HAR: Integrating LoRA and QLoRA into Transformer Models",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2512.17983v1",
+        "pdf_url": "https://arxiv.org/pdf/2512.17983v1",
+        "pdf_file": "2512.17983v1.pdf"
+    },
+    {
+        "paper_id": "2605.04948v2",
+        "title": "Adapting Large Language Models to a Low-Resource Agglutinative Language: A Comparative Study of LoRA and QLoRA for Bashkir",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2605.04948v2",
+        "pdf_url": "https://arxiv.org/pdf/2605.04948v2",
+        "pdf_file": "2605.04948v2.pdf"
+    },
+    {
+        "paper_id": "2608.12328v1",
+        "title": "LoRA-Diffusion: Parameter-Efficient Fine-Tuning via Low-Rank Trajectory Decomposition",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2608.12328v1",
+        "pdf_url": "https://arxiv.org/pdf/2608.12328v1",
+        "pdf_file": "2608.12328v1.pdf"
+    },
+    {
+        "paper_id": "2608.25677v2",
+        "title": "Learning New Facts with QLoRA: An Acquisition-Retention Frontier",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2608.25677v2",
+        "pdf_url": "https://arxiv.org/pdf/2608.25677v2",
+        "pdf_file": "2608.25677v2.pdf"
+    },
+    {
+        "paper_id": "2512.22455v2",
+        "title": "AFA-LoRA: Enabling Non-Linear Adaptations in LoRA with Activation Function Annealing",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2512.22455v2",
+        "pdf_url": "https://arxiv.org/pdf/2512.22455v2",
+        "pdf_file": "2512.22455v2.pdf"
+    },
+    {
+        "paper_id": "2508.17901v1",
+        "title": "Riemannian Optimization for LoRA on the Stiefel Manifold",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2508.17901v1",
+        "pdf_url": "https://arxiv.org/pdf/2508.17901v1",
+        "pdf_file": "2508.17901v1.pdf"
+    },
+    {
+        "paper_id": "2508.01961v2",
+        "title": "Kron-LoRA: Hybrid Kronecker-LoRA Adapters for Scalable, Sustainable Fine-tuning",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2508.01961v2",
+        "pdf_url": "https://arxiv.org/pdf/2508.01961v2",
+        "pdf_file": "2508.01961v2.pdf"
+    },
+    {
+        "paper_id": "2410.20777v1",
+        "title": "KD-LoRA: A Hybrid Approach to Efficient Fine-Tuning with LoRA and Knowledge Distillation",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2410.20777v1",
+        "pdf_url": "https://arxiv.org/pdf/2410.20777v1",
+        "pdf_file": "2410.20777v1.pdf"
+    },
+    {
+        "paper_id": "2408.01008v1",
+        "title": "Tensor Train Low-rank Approximation (TT-LoRA): Democratizing AI with Accelerated LLMs",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2408.01008v1",
+        "pdf_url": "https://arxiv.org/pdf/2408.01008v1",
+        "pdf_file": "2408.01008v1.pdf"
+    },
+    {
+        "paper_id": "2509.18093v1",
+        "title": "SEQR: Secure and Efficient QR-based LoRA Routing",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2509.18093v1",
+        "pdf_url": "https://arxiv.org/pdf/2509.18093v1",
+        "pdf_file": "2509.18093v1.pdf"
+    },
+    {
+        "paper_id": "2308.15126v3",
+        "title": "Evaluation and Analysis of Hallucination in Large Vision-Language Models",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2308.15126v3",
+        "pdf_url": "https://arxiv.org/pdf/2308.15126v3",
+        "pdf_file": "2308.15126v3.pdf"
+    },
+    {
+        "paper_id": "2312.14504v2",
+        "title": "Theory of Hallucinations based on Equivariance",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2312.14504v2",
+        "pdf_url": "https://arxiv.org/pdf/2312.14504v2",
+        "pdf_file": "2312.14504v2.pdf"
+    },
+    {
+        "paper_id": "2410.15778v2",
+        "title": "Reducing Hallucinations in Vision-Language Models via Latent Space Steering",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2410.15778v2",
+        "pdf_url": "https://arxiv.org/pdf/2410.15778v2",
+        "pdf_file": "2410.15778v2.pdf"
+    },
+    {
+        "paper_id": "2605.19341v1",
+        "title": "HalluWorld: A Controlled Benchmark for Hallucination via Reference World Models",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2605.19341v1",
+        "pdf_url": "https://arxiv.org/pdf/2605.19341v1",
+        "pdf_file": "2605.19341v1.pdf"
+    },
+    {
+        "paper_id": "2402.03190v4",
+        "title": "Unified Hallucination Detection for Multimodal Large Language Models",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2402.03190v4",
+        "pdf_url": "https://arxiv.org/pdf/2402.03190v4",
+        "pdf_file": "2402.03190v4.pdf"
+    },
+    {
+        "paper_id": "2510.20690v3",
+        "title": "Neural Diversity Regularizes Hallucinations in Language Models",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2510.20690v3",
+        "pdf_url": "https://arxiv.org/pdf/2510.20690v3",
+        "pdf_file": "2510.20690v3.pdf"
+    },
+    {
+        "paper_id": "2602.07253v4",
+        "title": "From Out-of-Distribution Detection to Hallucination Detection: A Geometric View",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2602.07253v4",
+        "pdf_url": "https://arxiv.org/pdf/2602.07253v4",
+        "pdf_file": "2602.07253v4.pdf"
+    },
+    {
+        "paper_id": "2311.14648v3",
+        "title": "Calibrated Language Models Must Hallucinate",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2311.14648v3",
+        "pdf_url": "https://arxiv.org/pdf/2311.14648v3",
+        "pdf_file": "2311.14648v3.pdf"
+    },
+    {
+        "paper_id": "2503.01670v1",
+        "title": "Evaluating LLMs' Assessment of Mixed-Context Hallucination Through the Lens of Summarization",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2503.01670v1",
+        "pdf_url": "https://arxiv.org/pdf/2503.01670v1",
+        "pdf_file": "2503.01670v1.pdf"
+    },
+    {
+        "paper_id": "2404.01588v1",
+        "title": "Hallucination Diversity-Aware Active Learning for Text Summarization",
+        "topic": "LLM",
+        "subtopic": "Hallucinations",
+        "source_url": "http://arxiv.org/abs/2404.01588v1",
+        "pdf_url": "https://arxiv.org/pdf/2404.01588v1",
+        "pdf_file": "2404.01588v1.pdf"
+    },
+    {
+        "paper_id": "2310.03710v2",
+        "title": "Agent Instructs Large Language Models to be General Zero-Shot Reasoners",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2310.03710v2",
+        "pdf_url": "https://arxiv.org/pdf/2310.03710v2",
+        "pdf_file": "2310.03710v2.pdf"
+    },
+    {
+        "paper_id": "2309.13339v4",
+        "title": "Enhancing Zero-Shot Chain-of-Thought Reasoning in Large Language Models through Logic",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2309.13339v4",
+        "pdf_url": "https://arxiv.org/pdf/2309.13339v4",
+        "pdf_file": "2309.13339v4.pdf"
+    },
+    {
+        "paper_id": "2509.15587v3",
+        "title": "DivLogicEval: A Framework for Benchmarking Logical Reasoning Evaluation in Large Language Models",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2509.15587v3",
+        "pdf_url": "https://arxiv.org/pdf/2509.15587v3",
+        "pdf_file": "2509.15587v3.pdf"
+    },
+    {
+        "paper_id": "2406.06613v2",
+        "title": "GameBench: Evaluating Strategic Reasoning Abilities of LLM Agents",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2406.06613v2",
+        "pdf_url": "https://arxiv.org/pdf/2406.06613v2",
+        "pdf_file": "2406.06613v2.pdf"
+    },
+    {
+        "paper_id": "2412.13147v5",
+        "title": "Are Your LLMs Capable of Stable Reasoning?",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2412.13147v5",
+        "pdf_url": "https://arxiv.org/pdf/2412.13147v5",
+        "pdf_file": "2412.13147v5.pdf"
+    },
+    {
+        "paper_id": "2304.06962v1",
+        "title": "Prompt Engineering and Calibration for Zero-Shot Commonsense Reasoning",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2304.06962v1",
+        "pdf_url": "https://arxiv.org/pdf/2304.06962v1",
+        "pdf_file": "2304.06962v1.pdf"
+    },
+    {
+        "paper_id": "2404.07922v6",
+        "title": "LaVy: Vietnamese Multimodal Large Language Model",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2404.07922v6",
+        "pdf_url": "https://arxiv.org/pdf/2404.07922v6",
+        "pdf_file": "2404.07922v6.pdf"
+    },
+    {
+        "paper_id": "2310.09107v2",
+        "title": "GLoRE: Evaluating Logical Reasoning of Large Language Models",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2310.09107v2",
+        "pdf_url": "https://arxiv.org/pdf/2310.09107v2",
+        "pdf_file": "2310.09107v2.pdf"
+    },
+    {
+        "paper_id": "2305.17306v1",
+        "title": "Chain-of-Thought Hub: A Continuous Effort to Measure Large Language Models' Reasoning Performance",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2305.17306v1",
+        "pdf_url": "https://arxiv.org/pdf/2305.17306v1",
+        "pdf_file": "2305.17306v1.pdf"
+    },
+    {
+        "paper_id": "2407.04973v1",
+        "title": "LogicVista: Multimodal LLM Logical Reasoning Benchmark in Visual Contexts",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2407.04973v1",
+        "pdf_url": "https://arxiv.org/pdf/2407.04973v1",
+        "pdf_file": "2407.04973v1.pdf"
+    },
+    {
+        "paper_id": "2608.29596v2",
+        "title": "A Systematic Survey of Agentic Skills: Architecture, Lifecycle, and Security",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2608.29596v2",
+        "pdf_url": "https://arxiv.org/pdf/2608.29596v2",
+        "pdf_file": "2608.29596v2.pdf"
+    },
+    {
+        "paper_id": "2402.11941v3",
+        "title": "CoCo-Agent: A Comprehensive Cognitive MLLM Agent for Smartphone GUI Automation",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2402.11941v3",
+        "pdf_url": "https://arxiv.org/pdf/2402.11941v3",
+        "pdf_file": "2402.11941v3.pdf"
+    },
+    {
+        "paper_id": "2401.13649v2",
+        "title": "VisualWebArena: Evaluating Multimodal Agents on Realistic Visual Web Tasks",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2401.13649v2",
+        "pdf_url": "https://arxiv.org/pdf/2401.13649v2",
+        "pdf_file": "2401.13649v2.pdf"
+    },
+    {
+        "paper_id": "2309.07870v3",
+        "title": "Agents: An Open-source Framework for Autonomous Language Agents",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2309.07870v3",
+        "pdf_url": "https://arxiv.org/pdf/2309.07870v3",
+        "pdf_file": "2309.07870v3.pdf"
+    },
+    {
+        "paper_id": "2402.04559v4",
+        "title": "Can Large Language Model Agents Simulate Human Trust Behavior?",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2402.04559v4",
+        "pdf_url": "https://arxiv.org/pdf/2402.04559v4",
+        "pdf_file": "2402.04559v4.pdf"
+    },
+    {
+        "paper_id": "2407.01231v1",
+        "title": "MIRAI: Evaluating LLM Agents for Event Forecasting",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2407.01231v1",
+        "pdf_url": "https://arxiv.org/pdf/2407.01231v1",
+        "pdf_file": "2407.01231v1.pdf"
+    },
+    {
+        "paper_id": "2606.28450v1",
+        "title": "LLM agents security duality: a comprehensive survey of self-security and empowered cybersecurity",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2606.28450v1",
+        "pdf_url": "https://arxiv.org/pdf/2606.28450v1",
+        "pdf_file": "2606.28450v1.pdf"
+    },
+    {
+        "paper_id": "2402.05863v1",
+        "title": "How Well Can LLMs Negotiate? NegotiationArena Platform and Analysis",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2402.05863v1",
+        "pdf_url": "https://arxiv.org/pdf/2402.05863v1",
+        "pdf_file": "2402.05863v1.pdf"
+    },
+    {
+        "paper_id": "2510.08255v1",
+        "title": "Opponent Shaping in LLM Agents",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2510.08255v1",
+        "pdf_url": "https://arxiv.org/pdf/2510.08255v1",
+        "pdf_file": "2510.08255v1.pdf"
+    },
+    {
+        "paper_id": "2406.11132v2",
+        "title": "RePrompt: Planning by Automatic Prompt Engineering for Large Language Models Agents",
+        "topic": "Agentic AI",
+        "subtopic": "Autonomous Agents",
+        "source_url": "http://arxiv.org/abs/2406.11132v2",
+        "pdf_url": "https://arxiv.org/pdf/2406.11132v2",
+        "pdf_file": "2406.11132v2.pdf"
+    },
+    {
+        "paper_id": "2401.05998v1",
+        "title": "Combating Adversarial Attacks with Multi-Agent Debate",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2401.05998v1",
+        "pdf_url": "https://arxiv.org/pdf/2401.05998v1",
+        "pdf_file": "2401.05998v1.pdf"
+    },
+    {
+        "paper_id": "2606.30906v2",
+        "title": "Investigating Multi-Agent Deliberation in Law",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2606.30906v2",
+        "pdf_url": "https://arxiv.org/pdf/2606.30906v2",
+        "pdf_file": "2606.30906v2.pdf"
+    },
+    {
+        "paper_id": "2408.15971v1",
+        "title": "BattleAgentBench: A Benchmark for Evaluating Cooperation and Competition Capabilities of Language Models in Multi-Agent Systems",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2408.15971v1",
+        "pdf_url": "https://arxiv.org/pdf/2408.15971v1",
+        "pdf_file": "2408.15971v1.pdf"
+    },
+    {
+        "paper_id": "2506.00066v1",
+        "title": "Literature Review Of Multi-Agent Debate For Problem-Solving",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2506.00066v1",
+        "pdf_url": "https://arxiv.org/pdf/2506.00066v1",
+        "pdf_file": "2506.00066v1.pdf"
+    },
+    {
+        "paper_id": "2509.04508v2",
+        "title": "ProST: Progressive Sub-task Training for Pareto-Optimal Multi-agent Systems Using Small Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2509.04508v2",
+        "pdf_url": "https://arxiv.org/pdf/2509.04508v2",
+        "pdf_file": "2509.04508v2.pdf"
+    },
+    {
+        "paper_id": "2505.18595v1",
+        "title": "MisoDICE: Multi-Agent Imitation from Unlabeled Mixed-Quality Demonstrations",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2505.18595v1",
+        "pdf_url": "https://arxiv.org/pdf/2505.18595v1",
+        "pdf_file": "2505.18595v1.pdf"
+    },
+    {
+        "paper_id": "2510.02669v1",
+        "title": "AutoMaAS: Self-Evolving Multi-Agent Architecture Search for Large Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2510.02669v1",
+        "pdf_url": "https://arxiv.org/pdf/2510.02669v1",
+        "pdf_file": "2510.02669v1.pdf"
+    },
+    {
+        "paper_id": "2506.02992v2",
+        "title": "Mitigating Manipulation and Enhancing Persuasion: A Reflective Multi-Agent Approach for Legal Argument Generation",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2506.02992v2",
+        "pdf_url": "https://arxiv.org/pdf/2506.02992v2",
+        "pdf_file": "2506.02992v2.pdf"
+    },
+    {
+        "paper_id": "2311.07076v1",
+        "title": "On the Discussion of Large Language Models: Symmetry of Agents and Interplay with Prompts",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2311.07076v1",
+        "pdf_url": "https://arxiv.org/pdf/2311.07076v1",
+        "pdf_file": "2311.07076v1.pdf"
+    },
+    {
+        "paper_id": "2601.18733v1",
+        "title": "Advances and Innovations in the Multi-Agent Robotic System (MARS) Challenge",
+        "topic": "Agentic AI",
+        "subtopic": "Multi-Agent Systems",
+        "source_url": "http://arxiv.org/abs/2601.18733v1",
+        "pdf_url": "https://arxiv.org/pdf/2601.18733v1",
+        "pdf_file": "2601.18733v1.pdf"
+    },
+    {
+        "paper_id": "2306.05301v2",
+        "title": "ToolAlpaca: Generalized Tool Learning for Language Models with 3000 Simulated Cases",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2306.05301v2",
+        "pdf_url": "https://arxiv.org/pdf/2306.05301v2",
+        "pdf_file": "2306.05301v2.pdf"
+    },
+    {
+        "paper_id": "2608.18171v2",
+        "title": "Looped Language Models Improve Compositional Tool Calling",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2608.18171v2",
+        "pdf_url": "https://arxiv.org/pdf/2608.18171v2",
+        "pdf_file": "2608.18171v2.pdf"
+    },
+    {
+        "paper_id": "2411.14054v1",
+        "title": "FunctionChat-Bench: Comprehensive Evaluation of Language Models' Generative Capabilities in Korean Tool-use Dialogs",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2411.14054v1",
+        "pdf_url": "https://arxiv.org/pdf/2411.14054v1",
+        "pdf_file": "2411.14054v1.pdf"
+    },
+    {
+        "paper_id": "2510.18383v4",
+        "title": "MENTOR: Reinforcement Learning via Flexible Teacher-Optimized Rewards for Tool-Use Distillation",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2510.18383v4",
+        "pdf_url": "https://arxiv.org/pdf/2510.18383v4",
+        "pdf_file": "2510.18383v4.pdf"
+    },
+    {
+        "paper_id": "2504.13958v1",
+        "title": "ToolRL: Reward is All Tool Learning Needs",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2504.13958v1",
+        "pdf_url": "https://arxiv.org/pdf/2504.13958v1",
+        "pdf_file": "2504.13958v1.pdf"
+    },
+    {
+        "paper_id": "2509.04518v2",
+        "title": "Advancing SLM Tool-Use Capability using Reinforcement Learning",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2509.04518v2",
+        "pdf_url": "https://arxiv.org/pdf/2509.04518v2",
+        "pdf_file": "2509.04518v2.pdf"
+    },
+    {
+        "paper_id": "2307.16789v2",
+        "title": "ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2307.16789v2",
+        "pdf_url": "https://arxiv.org/pdf/2307.16789v2",
+        "pdf_file": "2307.16789v2.pdf"
+    },
+    {
+        "paper_id": "2307.08775v2",
+        "title": "GEAR: Augmenting Language Models with Generalizable and Efficient Tool Resolution",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2307.08775v2",
+        "pdf_url": "https://arxiv.org/pdf/2307.08775v2",
+        "pdf_file": "2307.08775v2.pdf"
+    },
+    {
+        "paper_id": "2508.20755v1",
+        "title": "Provable Benefits of In-Tool Learning for Large Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2508.20755v1",
+        "pdf_url": "https://arxiv.org/pdf/2508.20755v1",
+        "pdf_file": "2508.20755v1.pdf"
+    },
+    {
+        "paper_id": "2504.04736v2",
+        "title": "Synthetic Data Generation & Multi-Step RL for Reasoning & Tool Use",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2504.04736v2",
+        "pdf_url": "https://arxiv.org/pdf/2504.04736v2",
+        "pdf_file": "2504.04736v2.pdf"
+    },
+    {
+        "paper_id": "2506.01475v1",
+        "title": "PGPO: Enhancing Agent Reasoning via Pseudocode-style Planning Guided Preference Optimization",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2506.01475v1",
+        "pdf_url": "https://arxiv.org/pdf/2506.01475v1",
+        "pdf_file": "2506.01475v1.pdf"
+    },
+    {
+        "paper_id": "2405.18208v1",
+        "title": "A Human-Like Reasoning Framework for Multi-Phases Planning Task with Large Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2405.18208v1",
+        "pdf_url": "https://arxiv.org/pdf/2405.18208v1",
+        "pdf_file": "2405.18208v1.pdf"
+    },
+    {
+        "paper_id": "2305.16653v1",
+        "title": "AdaPlanner: Adaptive Planning from Feedback with Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2305.16653v1",
+        "pdf_url": "https://arxiv.org/pdf/2305.16653v1",
+        "pdf_file": "2305.16653v1.pdf"
+    },
+    {
+        "paper_id": "2502.05227v1",
+        "title": "Robotouille: An Asynchronous Planning Benchmark for LLM Agents",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2502.05227v1",
+        "pdf_url": "https://arxiv.org/pdf/2502.05227v1",
+        "pdf_file": "2502.05227v1.pdf"
+    },
+    {
+        "paper_id": "2502.01390v1",
+        "title": "Plan-Then-Execute: An Empirical Study of User Trust and Team Performance When Using LLM Agents As A Daily Assistant",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2502.01390v1",
+        "pdf_url": "https://arxiv.org/pdf/2502.01390v1",
+        "pdf_file": "2502.01390v1.pdf"
+    },
+    {
+        "paper_id": "2506.07232v1",
+        "title": "Learn as Individuals, Evolve as a Team: Multi-agent LLMs Adaptation in Embodied Environments",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2506.07232v1",
+        "pdf_url": "https://arxiv.org/pdf/2506.07232v1",
+        "pdf_file": "2506.07232v1.pdf"
+    },
+    {
+        "paper_id": "2406.01637v2",
+        "title": "Teams of LLM Agents can Exploit Zero-Day Vulnerabilities",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2406.01637v2",
+        "pdf_url": "https://arxiv.org/pdf/2406.01637v2",
+        "pdf_file": "2406.01637v2.pdf"
+    },
+    {
+        "paper_id": "2402.01698v1",
+        "title": "Large language model empowered participatory urban planning",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2402.01698v1",
+        "pdf_url": "https://arxiv.org/pdf/2402.01698v1",
+        "pdf_file": "2402.01698v1.pdf"
+    },
+    {
+        "paper_id": "2405.16510v4",
+        "title": "Planning with Multi-Constraints via Collaborative Language Agents",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2405.16510v4",
+        "pdf_url": "https://arxiv.org/pdf/2405.16510v4",
+        "pdf_file": "2405.16510v4.pdf"
+    },
+    {
+        "paper_id": "2402.02716v1",
+        "title": "Understanding the planning of LLM agents: A survey",
+        "topic": "Agentic AI",
+        "subtopic": "Planning",
+        "source_url": "http://arxiv.org/abs/2402.02716v1",
+        "pdf_url": "https://arxiv.org/pdf/2402.02716v1",
+        "pdf_file": "2402.02716v1.pdf"
+    },
+    {
+        "paper_id": "2605.17305v1",
+        "title": "CyberCorrect: A Cybernetic Framework for Closed-Loop Self-Correction in Large Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2605.17305v1",
+        "pdf_url": "https://arxiv.org/pdf/2605.17305v1",
+        "pdf_file": "2605.17305v1.pdf"
+    },
+    {
+        "paper_id": "2506.12217v1",
+        "title": "From Emergence to Control: Probing and Modulating Self-Reflection in Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2506.12217v1",
+        "pdf_url": "https://arxiv.org/pdf/2506.12217v1",
+        "pdf_file": "2506.12217v1.pdf"
+    },
+    {
+        "paper_id": "2406.10400v2",
+        "title": "Self-Reflection Makes Large Language Models Safer, Less Biased, and Ideologically Neutral",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2406.10400v2",
+        "pdf_url": "https://arxiv.org/pdf/2406.10400v2",
+        "pdf_file": "2406.10400v2.pdf"
+    },
+    {
+        "paper_id": "2405.06682v3",
+        "title": "Self-Reflection in LLM Agents: Effects on Problem-Solving Performance",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2405.06682v3",
+        "pdf_url": "https://arxiv.org/pdf/2405.06682v3",
+        "pdf_file": "2405.06682v3.pdf"
+    },
+    {
+        "paper_id": "2510.20653v1",
+        "title": "Finding the Sweet Spot: Trading Quality, Cost, and Speed During Inference-Time LLM Reflection",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2510.20653v1",
+        "pdf_url": "https://arxiv.org/pdf/2510.20653v1",
+        "pdf_file": "2510.20653v1.pdf"
+    },
+    {
+        "paper_id": "2404.09129v1",
+        "title": "When Hindsight is Not 20/20: Testing Limits on Reflective Thinking in Large Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2404.09129v1",
+        "pdf_url": "https://arxiv.org/pdf/2404.09129v1",
+        "pdf_file": "2404.09129v1.pdf"
+    },
+    {
+        "paper_id": "2507.14975v2",
+        "title": "FCRF: Flexible Constructivism Reflection for Long-Horizon Robotic Task Planning with Large Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2507.14975v2",
+        "pdf_url": "https://arxiv.org/pdf/2507.14975v2",
+        "pdf_file": "2507.14975v2.pdf"
+    },
+    {
+        "paper_id": "2407.16237v2",
+        "title": "OriGen:Enhancing RTL Code Generation with Code-to-Code Augmentation and Self-Reflection",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2407.16237v2",
+        "pdf_url": "https://arxiv.org/pdf/2407.16237v2",
+        "pdf_file": "2407.16237v2.pdf"
+    },
+    {
+        "paper_id": "2510.01270v1",
+        "title": "Think Twice, Generate Once: Safeguarding by Progressive Self-Reflection",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2510.01270v1",
+        "pdf_url": "https://arxiv.org/pdf/2510.01270v1",
+        "pdf_file": "2510.01270v1.pdf"
+    },
+    {
+        "paper_id": "2512.13979v2",
+        "title": "ReflCtrl: Controlling LLM Reflection Efficiently via Representation Engineering",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2512.13979v2",
+        "pdf_url": "https://arxiv.org/pdf/2512.13979v2",
+        "pdf_file": "2512.13979v2.pdf"
+    },
+    {
+        "paper_id": "2405.19893v1",
+        "title": "Similarity is Not All You Need: Endowing Retrieval Augmented Generation with Multi Layered Thoughts",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2405.19893v1",
+        "pdf_url": "https://arxiv.org/pdf/2405.19893v1",
+        "pdf_file": "2405.19893v1.pdf"
+    },
+    {
+        "paper_id": "2607.01852v1",
+        "title": "Evaluating Chunking Strategies for Retrieval-Augmented Generation on Academic Texts",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2607.01852v1",
+        "pdf_url": "https://arxiv.org/pdf/2607.01852v1",
+        "pdf_file": "2607.01852v1.pdf"
+    },
+    {
+        "paper_id": "2504.08748v1",
+        "title": "A Survey of Multimodal Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2504.08748v1",
+        "pdf_url": "https://arxiv.org/pdf/2504.08748v1",
+        "pdf_file": "2504.08748v1.pdf"
+    },
+    {
+        "paper_id": "2512.17194v1",
+        "title": "MMRAG-RFT: Two-stage Reinforcement Fine-tuning for Explainable Multi-modal Retrieval-augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2512.17194v1",
+        "pdf_url": "https://arxiv.org/pdf/2512.17194v1",
+        "pdf_file": "2512.17194v1.pdf"
+    },
+    {
+        "paper_id": "2509.21371v1",
+        "title": "ReGeS: Reciprocal Retrieval-Generation Synergy for Conversational Recommender Systems",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2509.21371v1",
+        "pdf_url": "https://arxiv.org/pdf/2509.21371v1",
+        "pdf_file": "2509.21371v1.pdf"
+    },
+    {
+        "paper_id": "2402.12784v2",
+        "title": "Understanding and Mitigating the Threat of Vec2Text to Dense Retrieval Systems",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2402.12784v2",
+        "pdf_url": "https://arxiv.org/pdf/2402.12784v2",
+        "pdf_file": "2402.12784v2.pdf"
+    },
+    {
+        "paper_id": "2410.06628v1",
+        "title": "Does Vec2Text Pose a New Corpus Poisoning Threat?",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2410.06628v1",
+        "pdf_url": "https://arxiv.org/pdf/2410.06628v1",
+        "pdf_file": "2410.06628v1.pdf"
+    },
+    {
+        "paper_id": "2312.15503v2",
+        "title": "Llama2Vec: Unsupervised Adaptation of Large Language Models for Dense Retrieval",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2312.15503v2",
+        "pdf_url": "https://arxiv.org/pdf/2312.15503v2",
+        "pdf_file": "2312.15503v2.pdf"
+    },
+    {
+        "paper_id": "2307.11224v3",
+        "title": "Jina Embeddings: A Novel Set of High-Performance Sentence Embedding Models",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2307.11224v3",
+        "pdf_url": "https://arxiv.org/pdf/2307.11224v3",
+        "pdf_file": "2307.11224v3.pdf"
+    },
+    {
+        "paper_id": "2511.04643v1",
+        "title": "When retrieval outperforms generation: Dense evidence retrieval for scalable fake news detection",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2511.04643v1",
+        "pdf_url": "https://arxiv.org/pdf/2511.04643v1",
+        "pdf_file": "2511.04643v1.pdf"
+    },
+    {
+        "paper_id": "2406.17378v4",
+        "title": "A Text is Worth Several Tokens: Text Embedding from LLMs Secretly Aligns Well with The Key Tokens",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2406.17378v4",
+        "pdf_url": "https://arxiv.org/pdf/2406.17378v4",
+        "pdf_file": "2406.17378v4.pdf"
+    },
+    {
+        "paper_id": "2512.17820v3",
+        "title": "Understanding ID-Text Complementarity in Sequential Recommendation",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2512.17820v3",
+        "pdf_url": "https://arxiv.org/pdf/2512.17820v3",
+        "pdf_file": "2512.17820v3.pdf"
+    },
+    {
+        "paper_id": "2611.01261v1",
+        "title": "MedAstra: ASR-less Speech Retrieval with Diagnostic Grounding for Medical QA",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2611.01261v1",
+        "pdf_url": "https://arxiv.org/pdf/2611.01261v1",
+        "pdf_file": "2611.01261v1.pdf"
+    },
+    {
+        "paper_id": "2501.11628v1",
+        "title": "Investigating the Scalability of Approximate Sparse Retrieval Algorithms to Massive Datasets",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2501.11628v1",
+        "pdf_url": "https://arxiv.org/pdf/2501.11628v1",
+        "pdf_file": "2501.11628v1.pdf"
+    },
+    {
+        "paper_id": "2203.06169v2",
+        "title": "LaPraDoR: Unsupervised Pretrained Dense Retriever for Zero-Shot Text Retrieval",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2203.06169v2",
+        "pdf_url": "https://arxiv.org/pdf/2203.06169v2",
+        "pdf_file": "2203.06169v2.pdf"
+    },
+    {
+        "paper_id": "2502.15698v1",
+        "title": "Developing an Artificial Intelligence Tool for Personalized Breast Cancer Treatment Plans based on the NCCN Guidelines",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2502.15698v1",
+        "pdf_url": "https://arxiv.org/pdf/2502.15698v1",
+        "pdf_file": "2502.15698v1.pdf"
+    },
+    {
+        "paper_id": "2508.01005v1",
+        "title": "MAO-ARAG: Multi-Agent Orchestration for Adaptive Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2508.01005v1",
+        "pdf_url": "https://arxiv.org/pdf/2508.01005v1",
+        "pdf_file": "2508.01005v1.pdf"
+    },
+    {
+        "paper_id": "2506.10408v1",
+        "title": "Reasoning RAG via System 1 or System 2: A Survey on Reasoning Agentic Retrieval-Augmented Generation for Industry Challenges",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2506.10408v1",
+        "pdf_url": "https://arxiv.org/pdf/2506.10408v1",
+        "pdf_file": "2506.10408v1.pdf"
+    },
+    {
+        "paper_id": "2501.09136v4",
+        "title": "Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2501.09136v4",
+        "pdf_url": "https://arxiv.org/pdf/2501.09136v4",
+        "pdf_file": "2501.09136v4.pdf"
+    },
+    {
+        "paper_id": "2606.25656v1",
+        "title": "Is GraphRAG Needed? From Basic RAG to Graph-/Agentic Solutions with Context Optimization",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2606.25656v1",
+        "pdf_url": "https://arxiv.org/pdf/2606.25656v1",
+        "pdf_file": "2606.25656v1.pdf"
+    },
+    {
+        "paper_id": "2508.20324v4",
+        "title": "Can Compact Language Models Search Like Agents? Distillation-Guided Policy Optimization for Preserving Agentic RAG Capabilities",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2508.20324v4",
+        "pdf_url": "https://arxiv.org/pdf/2508.20324v4",
+        "pdf_file": "2508.20324v4.pdf"
+    },
+    {
+        "paper_id": "2605.18772v1",
+        "title": "Improving Retrieval-Augmented Generation without Taxonomy-based Error Categorization",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2605.18772v1",
+        "pdf_url": "https://arxiv.org/pdf/2605.18772v1",
+        "pdf_file": "2605.18772v1.pdf"
+    },
+    {
+        "paper_id": "2507.10411v1",
+        "title": "Am I on the Right Track? What Can Predicted Query Performance Tell Us about the Search Behaviour of Agentic RAG",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2507.10411v1",
+        "pdf_url": "https://arxiv.org/pdf/2507.10411v1",
+        "pdf_file": "2507.10411v1.pdf"
+    },
+    {
+        "paper_id": "2510.21712v2",
+        "title": "DecoupleSearch: Decouple Planning and Search via Hierarchical Reward Modeling",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2510.21712v2",
+        "pdf_url": "https://arxiv.org/pdf/2510.21712v2",
+        "pdf_file": "2510.21712v2.pdf"
+    },
+    {
+        "paper_id": "2511.05385v2",
+        "title": "TeaRAG: A Token-Efficient Agentic Retrieval-Augmented Generation Framework",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2511.05385v2",
+        "pdf_url": "https://arxiv.org/pdf/2511.05385v2",
+        "pdf_file": "2511.05385v2.pdf"
+    },
+    {
+        "paper_id": "2405.14431v1",
+        "title": "RaFe: Ranking Feedback Improves Query Rewriting for RAG",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2405.14431v1",
+        "pdf_url": "https://arxiv.org/pdf/2405.14431v1",
+        "pdf_file": "2405.14431v1.pdf"
+    },
+    {
+        "paper_id": "2606.28352v1",
+        "title": "Sifei at SemEval-2026 Task 8: Hybrid Retrieval and Query Rewriting for Multi-Turn RAG",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2606.28352v1",
+        "pdf_url": "https://arxiv.org/pdf/2606.28352v1",
+        "pdf_file": "2606.28352v1.pdf"
+    },
+    {
+        "paper_id": "2508.05664v1",
+        "title": "Enhancing Retrieval-Augmented Generation for Electric Power Industry Customer Support",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2508.05664v1",
+        "pdf_url": "https://arxiv.org/pdf/2508.05664v1",
+        "pdf_file": "2508.05664v1.pdf"
+    },
+    {
+        "paper_id": "2307.08803v3",
+        "title": "Mixed-initiative Query Rewriting in Conversational Passage Retrieval",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2307.08803v3",
+        "pdf_url": "https://arxiv.org/pdf/2307.08803v3",
+        "pdf_file": "2307.08803v3.pdf"
+    },
+    {
+        "paper_id": "2607.19801v1",
+        "title": "CIR at iKAT SCAI 2026: Exploring Clarification Need Prediction in Agentic Conversational Search",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2607.19801v1",
+        "pdf_url": "https://arxiv.org/pdf/2607.19801v1",
+        "pdf_file": "2607.19801v1.pdf"
+    },
+    {
+        "paper_id": "2411.14739v1",
+        "title": "IRLab@iKAT24: Learned Sparse Retrieval with Multi-aspect LLM Query Generation for Conversational Search",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2411.14739v1",
+        "pdf_url": "https://arxiv.org/pdf/2411.14739v1",
+        "pdf_file": "2411.14739v1.pdf"
+    },
+    {
+        "paper_id": "2506.22210v1",
+        "title": "UiS-IAI@LiveRAG: Retrieval-Augmented Information Nugget-Based Generation of Responses",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2506.22210v1",
+        "pdf_url": "https://arxiv.org/pdf/2506.22210v1",
+        "pdf_file": "2506.22210v1.pdf"
+    },
+    {
+        "paper_id": "2606.11945v1",
+        "title": "uva-irlab-conv at SemEval-2026 Task 8: Multi-Turn RAG with Learned Sparse Retrieval and Listwise Reranking",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2606.11945v1",
+        "pdf_url": "https://arxiv.org/pdf/2606.11945v1",
+        "pdf_file": "2606.11945v1.pdf"
+    },
+    {
+        "paper_id": "2609.03482v1",
+        "title": "From Topical Relevance to Answerability: Entailment Distillation for Conversational Retrieval",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2609.03482v1",
+        "pdf_url": "https://arxiv.org/pdf/2609.03482v1",
+        "pdf_file": "2609.03482v1.pdf"
+    },
+    {
+        "paper_id": "2605.12028v1",
+        "title": "Caraman at SemEval-2026 Task 8: Three-Stage Multi-Turn Retrieval with Query Rewriting, Hybrid Search, and Cross-Encoder Reranking",
+        "topic": "RAG",
+        "subtopic": "Query Optimization",
+        "source_url": "http://arxiv.org/abs/2605.12028v1",
+        "pdf_url": "https://arxiv.org/pdf/2605.12028v1",
+        "pdf_file": "2605.12028v1.pdf"
+    },
+    {
+        "paper_id": "2412.15280v1",
+        "title": "Context-DPO: Aligning Language Models for Context-Faithfulness",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2412.15280v1",
+        "pdf_url": "https://arxiv.org/pdf/2412.15280v1",
+        "pdf_file": "2412.15280v1.pdf"
+    },
+    {
+        "paper_id": "2410.03727v3",
+        "title": "FaithEval: Can Your Language Model Stay Faithful to Context, Even If \"The Moon is Made of Marshmallows\"",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2410.03727v3",
+        "pdf_url": "https://arxiv.org/pdf/2410.03727v3",
+        "pdf_file": "2410.03727v3.pdf"
+    },
+    {
+        "paper_id": "2406.13692v2",
+        "title": "Synchronous Faithfulness Monitoring for Trustworthy Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2406.13692v2",
+        "pdf_url": "https://arxiv.org/pdf/2406.13692v2",
+        "pdf_file": "2406.13692v2.pdf"
+    },
+    {
+        "paper_id": "2309.15217v2",
+        "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2309.15217v2",
+        "pdf_url": "https://arxiv.org/pdf/2309.15217v2",
+        "pdf_file": "2309.15217v2.pdf"
+    },
+    {
+        "paper_id": "2501.00269v1",
+        "title": "A review of faithfulness metrics for hallucination assessment in Large Language Models",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2501.00269v1",
+        "pdf_url": "https://arxiv.org/pdf/2501.00269v1",
+        "pdf_file": "2501.00269v1.pdf"
+    },
+    {
+        "paper_id": "2409.10955v2",
+        "title": "Investigating Context-Faithfulness in Large Language Models: The Roles of Memory Strength and Evidence Style",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2409.10955v2",
+        "pdf_url": "https://arxiv.org/pdf/2409.10955v2",
+        "pdf_file": "2409.10955v2.pdf"
+    },
+    {
+        "paper_id": "2404.04510v1",
+        "title": "IITK at SemEval-2024 Task 2: Exploring the Capabilities of LLMs for Safe Biomedical Natural Language Inference for Clinical Trials",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2404.04510v1",
+        "pdf_url": "https://arxiv.org/pdf/2404.04510v1",
+        "pdf_file": "2404.04510v1.pdf"
+    },
+    {
+        "paper_id": "2412.15262v1",
+        "title": "Advanced ingestion process powered by LLM parsing for RAG system",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2412.15262v1",
+        "pdf_url": "https://arxiv.org/pdf/2412.15262v1",
+        "pdf_file": "2412.15262v1.pdf"
+    },
+    {
+        "paper_id": "2608.30996v1",
+        "title": "Faithfulness Is Not Free: Auditing Offline KV-Cache Quantization in Retrieval-Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2608.30996v1",
+        "pdf_url": "https://arxiv.org/pdf/2608.30996v1",
+        "pdf_file": "2608.30996v1.pdf"
+    },
+    {
+        "paper_id": "2505.15633v1",
+        "title": "Listen to the Context: Towards Faithful Large Language Models for Retrieval Augmented Generation on Climate Questions",
+        "topic": "RAG",
+        "subtopic": "RAG Evaluation",
+        "source_url": "http://arxiv.org/abs/2505.15633v1",
+        "pdf_url": "https://arxiv.org/pdf/2505.15633v1",
+        "pdf_file": "2505.15633v1.pdf"
+    },
+    {
+        "paper_id": "2307.03172v3",
+        "title": "Lost in the Middle: How Language Models Use Long Contexts",
+        "topic": "LLM",
+        "subtopic": "Evaluation",
+        "source_url": "http://arxiv.org/abs/2307.03172v3",
+        "pdf_url": "https://arxiv.org/pdf/2307.03172v3",
+        "pdf_file": "2307.03172v3.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "1706.03762v7",
+        "title": "Attention Is All You Need",
+        "topic": "LLM",
+        "subtopic": "Architecture",
+        "source_url": "http://arxiv.org/abs/1706.03762v7",
+        "pdf_url": "https://arxiv.org/pdf/1706.03762v7",
+        "pdf_file": "1706.03762v7.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2005.14165v4",
+        "title": "Language Models are Few-Shot Learners",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2005.14165v4",
+        "pdf_url": "https://arxiv.org/pdf/2005.14165v4",
+        "pdf_file": "2005.14165v4.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2210.03629v3",
+        "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+        "topic": "Agentic AI",
+        "subtopic": "Tool Use",
+        "source_url": "http://arxiv.org/abs/2210.03629v3",
+        "pdf_url": "https://arxiv.org/pdf/2210.03629v3",
+        "pdf_file": "2210.03629v3.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2305.14314v1",
+        "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2305.14314v1",
+        "pdf_url": "https://arxiv.org/pdf/2305.14314v1",
+        "pdf_file": "2305.14314v1.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2004.04906v3",
+        "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+        "topic": "RAG",
+        "subtopic": "Dense Retrieval",
+        "source_url": "http://arxiv.org/abs/2004.04906v3",
+        "pdf_url": "https://arxiv.org/pdf/2004.04906v3",
+        "pdf_file": "2004.04906v3.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2310.11511v1",
+        "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2310.11511v1",
+        "pdf_url": "https://arxiv.org/pdf/2310.11511v1",
+        "pdf_file": "2310.11511v1.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2303.11366v4",
+        "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+        "topic": "Agentic AI",
+        "subtopic": "Self-Correction",
+        "source_url": "http://arxiv.org/abs/2303.11366v4",
+        "pdf_url": "https://arxiv.org/pdf/2303.11366v4",
+        "pdf_file": "2303.11366v4.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2005.11401v4",
+        "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+        "topic": "RAG",
+        "subtopic": "RAG Foundations",
+        "source_url": "http://arxiv.org/abs/2005.11401v4",
+        "pdf_url": "https://arxiv.org/pdf/2005.11401v4",
+        "pdf_file": "2005.11401v4.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2401.15884v3",
+        "title": "Corrective Retrieval Augmented Generation",
+        "topic": "RAG",
+        "subtopic": "Advanced RAG",
+        "source_url": "http://arxiv.org/abs/2401.15884v3",
+        "pdf_url": "https://arxiv.org/pdf/2401.15884v3",
+        "pdf_file": "2401.15884v3.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2203.02155v1",
+        "title": "Training language models to follow instructions with human feedback",
+        "topic": "LLM",
+        "subtopic": "Training",
+        "source_url": "http://arxiv.org/abs/2203.02155v1",
+        "pdf_url": "https://arxiv.org/pdf/2203.02155v1",
+        "pdf_file": "2203.02155v1.pdf",
+        "foundational": true
+    },
+    {
+        "paper_id": "2106.09685v2",
+        "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+        "topic": "LLM",
+        "subtopic": "PEFT",
+        "source_url": "http://arxiv.org/abs/2106.09685v2",
+        "pdf_url": "https://arxiv.org/pdf/2106.09685v2",
+        "pdf_file": "2106.09685v2.pdf",
+        "foundational": true
+    }
+]
