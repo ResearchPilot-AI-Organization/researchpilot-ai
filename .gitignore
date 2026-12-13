@@ -16,3 +16,8 @@ data/versions/
 
 # Vector database
 chroma_db/
+
+# Retrieval artifacts
+data/vector_store/
+eval/results/
+eval/labeling/*.csv
