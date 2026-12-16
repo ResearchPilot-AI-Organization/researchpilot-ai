@@ -1,0 +1,30 @@
+{"query_id": "llm-01", "query": "How do scaling laws relate model size, data size and compute to language model loss?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-02", "query": "What is the compute-optimal ratio of training tokens to model parameters?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-03", "query": "How does instruction tuning improve zero-shot generalization of language models?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-04", "query": "How does reinforcement learning from human feedback align language models with user intent?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-05", "query": "What is chain-of-thought prompting and why does it improve reasoning?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-06", "query": "How do mixture-of-experts architectures reduce the inference cost of large models?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-07", "query": "What techniques extend the context window of transformer language models?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-08", "query": "How is hallucination in large language models measured and categorized?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-09", "query": "How does direct preference optimization differ from PPO-based RLHF?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "llm-10", "query": "What emergent abilities appear as language models scale?", "domain": "LLM", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-01", "query": "How does retrieval-augmented generation reduce hallucinations in question answering?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-02", "query": "How do dense passage retrievers compare with BM25 sparse retrieval?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-03", "query": "How does Self-RAG decide when to retrieve and critique its own outputs?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-04", "query": "What chunking strategies improve retrieval quality for long documents?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-05", "query": "How do rerankers improve the precision of retrieved passages?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-06", "query": "How can query rewriting or query expansion improve retrieval recall?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-07", "query": "How is the faithfulness of a RAG answer to its retrieved context evaluated?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-08", "query": "What are the failure modes of retrieval-augmented generation pipelines?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-09", "query": "How does hybrid search combine lexical and semantic retrieval?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "rag-10", "query": "How do graph-based RAG methods use knowledge graphs for retrieval?", "domain": "RAG", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-01", "query": "How does the ReAct framework interleave reasoning and acting?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-02", "query": "How do language model agents learn to use external tools and APIs?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-03", "query": "How does self-reflection help agents recover from failed attempts?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-04", "query": "What memory architectures do LLM-based agents use for long-horizon tasks?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-05", "query": "How do multi-agent systems coordinate and divide work between agents?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-06", "query": "How are LLM agents evaluated on benchmarks of real-world tasks?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-07", "query": "How do agents plan and decompose complex tasks into subgoals?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-08", "query": "What safety risks arise when autonomous agents take actions in an environment?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-09", "query": "How do agentic RAG systems decide to retrieve again or rewrite a query?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
+{"query_id": "agent-10", "query": "How do agents use code execution as an action space?", "domain": "Agentic AI", "relevant_chunk_ids": [], "relevant_paper_ids": []}
