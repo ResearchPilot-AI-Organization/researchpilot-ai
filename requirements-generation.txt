@@ -1,0 +1,17 @@
+# Generation layer (Member 3): traditional RAG baseline and LLM providers.
+#
+# 1. Install PyTorch first, matching your hardware (https://pytorch.org/get-started/locally/).
+#    NVIDIA GPU, e.g.:  pip install torch --index-url https://download.pytorch.org/whl/cu128
+#    CPU only:          pip install torch
+# 2. pip install -r requirements-generation.txt
+# 3. Llama is gated: accept Meta's license on the model page on Hugging Face,
+#    then run: hf auth login
+-r requirements.txt
+
+# huggingface provider (default): local Llama via transformers
+langchain-huggingface==1.3.0
+transformers>=5.0,<6
+accelerate>=1.0
+
+# anthropic provider (optional reference model / LLM judge; paid API)
+langchain-anthropic==1.9.1
