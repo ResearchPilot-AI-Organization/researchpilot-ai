@@ -143,6 +143,11 @@ def main(argv: Sequence[str] | None = None, *, retriever: Retriever | None = Non
 
     if args.top_k < 1:
         parser.error("--top-k must be >= 1")
+    # Windows prints to a pipe or file in cp1252, which can't encode characters from
+    # PDF text (e.g. the "ﬁ" ligature) and would crash the run. Print UTF-8 instead.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     questions = load_questions(args.questions)[: args.limit]
     retriever = retriever or load_retriever()
     llm = llm or build_chat_model(args.provider, args.model, effort=args.effort)

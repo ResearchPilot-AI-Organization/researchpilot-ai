@@ -65,6 +65,11 @@ def _huggingface(model: str | None, max_tokens: int, effort: str | None, **kwarg
     tokenizer = AutoTokenizer.from_pretrained(model_id)
     hf_model = AutoModelForCausalLM.from_pretrained(
         model_id, dtype=kwargs.pop("dtype", "auto"), device_map=kwargs.pop("device_map", "auto"),
+        # transformers >= 5.2x turns on "hub kernels" by default when the `kernels`
+        # package is installed: it downloads optimized layers from the Hub at load
+        # time. They need triton, which has no Windows build, and they would make
+        # baseline runs depend on remote code. Use the standard layers.
+        use_kernels=False,
     )
     generator = pipeline(
         "text-generation", model=hf_model, tokenizer=tokenizer,
