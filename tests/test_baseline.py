@@ -260,11 +260,11 @@ class TestBaselineChain(unittest.TestCase):
 # --------------------------------------------------------------------------- model factory
 class TestModelFactory(unittest.TestCase):
 
-    def test_default_is_local_llama(self):
+    def test_default_is_local_qwen(self):
         from researchpilot.intelligence import model_factory
 
         self.assertEqual(model_factory.DEFAULT_PROVIDER, "huggingface")
-        self.assertEqual(model_factory.DEFAULT_MODELS["huggingface"], "meta-llama/Llama-3.2-3B-Instruct")
+        self.assertEqual(model_factory.DEFAULT_MODELS["huggingface"], "Qwen/Qwen2.5-3B-Instruct")
 
     @unittest.skipUnless(os.getenv("RP_HF_TEST_MODEL"),
                          "set RP_HF_TEST_MODEL to a small chat model, e.g. HuggingFaceTB/SmolLM2-135M-Instruct")
