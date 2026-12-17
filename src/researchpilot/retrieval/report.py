@@ -14,21 +14,26 @@ from pathlib import Path
 from typing import Any
 
 from .benchmark import benchmark_graph, benchmark_search, cold_start
-from .config import RetrievalConfig
+from .config import RetrievalConfig, load_callable
 from .evaluation import EvalQuery, evaluate, load_eval_set, make_smoke_eval_set
-from .graph import GraphRetriever, build_retrieval_graph
+from .graph import GraphRetriever, RetrievalNodes, build_retrieval_graph
 from .loader import load_chunks
 
 log = logging.getLogger(__name__)
 METRICS = ("recall@5", "precision@5", "mrr", "hit@5")
+MEMBER1_TRANSFORMER = "researchpilot.graph.query_transform:transform_query"
 
 
-def _eval_sets(chunks, gold_path: Path, n_smoke: int) -> dict[str, list[EvalQuery]]:
+def _eval_sets(chunks, gold_path: Path, n_smoke: int, hard_path: Path | None = None) -> dict[str, list[EvalQuery]]:
     sets: dict[str, list[EvalQuery]] = {}
     if gold_path.exists():
         gold = [q for q in load_eval_set(gold_path) if q.labelled]
         if gold:
             sets["gold"] = gold
+    if hard_path is not None and hard_path.exists():
+        hard = [q for q in load_eval_set(hard_path) if q.labelled]
+        if hard:
+            sets["hard"] = hard
     smoke = [EvalQuery(r["query_id"], r["query"], set(r.get("relevant_chunk_ids", [])), set(), r.get("domain"))
              for r in make_smoke_eval_set(chunks, n_known_item=n_smoke) if r["type"] == "known_item"]
     if smoke:
@@ -42,10 +47,43 @@ def _fmt(v: Any) -> str:
     return f"{v:.3f}" if isinstance(v, float) else str(v)
 
 
+def _methods(retriever, cfg: RetrievalConfig) -> dict[str, Any]:
+    """single-shot, the configured agentic loop, and the other rewriter for comparison:
+    rule-based when a transformer is configured, Member 1's when none is (if importable)."""
+    from .graph import GraderConfig
+
+    configured = cfg.query_transformer
+    if configured == MEMBER1_TRANSFORMER:
+        label = "agentic loop (Member 1 transform)"
+    elif configured:
+        label = f"agentic loop ({configured})"
+    else:
+        label = "agentic loop (rule-based rewrite)"
+    methods: dict[str, Any] = {"single-shot": retriever,
+                               label: GraphRetriever(build_retrieval_graph(retriever, cfg=cfg), retriever)}
+    if configured:
+        rule_nodes = RetrievalNodes(retriever, None, GraderConfig.from_config(cfg), cfg.default_top_k,
+                                    cfg.max_retries, cfg.retry_on_partial)
+        methods["agentic loop (rule-based rewrite)"] = GraphRetriever(
+            build_retrieval_graph(retriever, cfg=cfg, nodes=rule_nodes), retriever)
+    else:
+        try:
+            transformer = load_callable(MEMBER1_TRANSFORMER)
+        except (ImportError, AttributeError):
+            transformer = None
+        if transformer is not None:
+            nodes = RetrievalNodes.from_config(retriever, cfg, transformer)
+            methods["agentic loop (Member 1 transform)"] = GraphRetriever(
+                build_retrieval_graph(retriever, cfg=cfg, nodes=nodes), retriever)
+    return methods
+
+
 def build_report(cfg: RetrievalConfig, out_dir: str | Path = "eval/results",
                  gold_path: str | Path = "eval/gold_queries.jsonl", n_smoke: int = 150,
-                 n_latency: int = 50, retriever=None) -> dict[str, Any]:
+                 n_latency: int = 50, retriever=None,
+                 hard_path: str | Path | None = "eval/hard_queries.jsonl") -> dict[str, Any]:
     out_dir, gold_path = Path(out_dir), Path(gold_path)
+    hard_path = Path(hard_path) if hard_path else None
     out_dir.mkdir(parents=True, exist_ok=True)
 
     chunks, validation = load_chunks(cfg)
@@ -54,22 +92,24 @@ def build_report(cfg: RetrievalConfig, out_dir: str | Path = "eval/results",
     else:
         startup = {}
     graph = build_retrieval_graph(retriever, cfg=cfg)
-    agentic = GraphRetriever(graph, retriever)
+    methods = _methods(retriever, cfg)
 
-    sets = _eval_sets(chunks, gold_path, n_smoke)
+    sets = _eval_sets(chunks, gold_path, n_smoke, hard_path)
     effectiveness: dict[str, Any] = {}
     for name, queries in sets.items():
-        single = evaluate(retriever, queries)
-        loop = evaluate(agentic, queries)
+        reports = {label: evaluate(r, queries) for label, r in methods.items()}
+        single = reports["single-shot"]
         effectiveness[name] = {"n_queries": single["overall"]["n_queries"],
-                               "single_shot": single["overall"], "agentic_loop": loop["overall"],
-                               "by_domain_single": single["by_domain"], "by_domain_agentic": loop["by_domain"]}
-    primary = "gold" if "gold" in sets else "smoke_known_item"
+                               "methods": {label: rep["overall"] for label, rep in reports.items()},
+                               "by_domain_single": single["by_domain"]}
+    primary = "gold" if "gold" in sets else next(iter(sets))
 
     lat_queries = [q.query for qs in sets.values() for q in qs][:n_latency]
     latency = {"startup": startup,
                "search": benchmark_search(retriever, lat_queries, top_k=cfg.default_top_k),
                "agentic_loop": benchmark_graph(graph, lat_queries, top_k=cfg.default_top_k)}
+    hard_behaviour = (benchmark_graph(graph, [q.query for q in sets["hard"]], top_k=cfg.default_top_k)
+                      if "hard" in sets else None)
 
     exp_path = out_dir / "experiments.json"
     experiments = json.loads(exp_path.read_text(encoding="utf-8")) if exp_path.exists() else None
@@ -77,11 +117,12 @@ def build_report(cfg: RetrievalConfig, out_dir: str | Path = "eval/results",
     report = {
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "config": {k: v for k, v in cfg.to_dict().items() if k not in {"field_map", "query_prefix", "document_prefix"}},
-        "config_source": getattr(cfg, "_source_file", "defaults/env"),
+        "config_source": Path(getattr(cfg, "_source_file", "defaults/env")).as_posix(),
         "validation": {"stats": validation.stats, "warnings": validation.warnings},
         "primary_eval_set": primary,
         "effectiveness": effectiveness,
         "latency": latency,
+        "hard_set_behaviour": hard_behaviour,
         "experiments": experiments,
     }
     (out_dir / "report.json").write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
@@ -92,17 +133,26 @@ def build_report(cfg: RetrievalConfig, out_dir: str | Path = "eval/results",
 def render_markdown(r: dict[str, Any]) -> str:
     c, eff, lat, primary = r["config"], r["effectiveness"], r["latency"], r["primary_eval_set"]
     p = eff[primary]
+    single = p["methods"]["single-shot"]
+    loop_label = next(k for k in p["methods"] if k.startswith("agentic loop"))   # the configured loop
+    loop = p["methods"][loop_label]
     L: list[str] = []
     L += [f"# ResearchPilot — Retrieval Evaluation Report", "",
           f"_Generated {r['generated_at']} · Member 2 (Retrieval & Agentic Workflow)_", "",
           "## 1. Summary", "",
           f"On the **{primary}** set ({p['n_queries']} queries), single-shot semantic search reaches "
-          f"**Recall@5 = {p['single_shot']['recall@5']:.3f}**, **Precision@5 = {p['single_shot']['precision@5']:.3f}** "
-          f"and **MRR = {p['single_shot']['mrr']:.3f}**. The agentic retrieval loop (assessment → rewrite → bounded retry) "
-          f"reaches Recall@5 = {p['agentic_loop']['recall@5']:.3f}, Precision@5 = {p['agentic_loop']['precision@5']:.3f} "
-          f"and MRR = {p['agentic_loop']['mrr']:.3f}. "
+          f"**Recall@5 = {single['recall@5']:.3f}**, **Precision@5 = {single['precision@5']:.3f}** "
+          f"and **MRR = {single['mrr']:.3f}** (Hit@5 = {single['hit@5']:.3f}). The agentic retrieval loop "
+          f"(assessment → conditional rewrite → bounded retry) reaches Recall@5 = {loop['recall@5']:.3f}, "
+          f"Precision@5 = {loop['precision@5']:.3f} and MRR = {loop['mrr']:.3f}. "
           f"Median end-to-end latency of the loop is {lat['agentic_loop']['end_to_end'].get('p50_ms', '—')} ms "
           f"(p95 {lat['agentic_loop']['end_to_end'].get('p95_ms', '—')} ms).", ""]
+    if "hard" in eff:
+        h = eff["hard"]["methods"]
+        best = max(h, key=lambda k: (h[k]["recall@5"], h[k]["mrr"]))
+        L += [f"On the **hard** set ({eff['hard']['n_queries']} vague or abbreviated rewordings of the gold questions, "
+              f"same relevance labels), single-shot Recall@5 is {h['single-shot']['recall@5']:.3f}; the best method is "
+              f"**{best}** (Recall@5 = {h[best]['recall@5']:.3f}, MRR = {h[best]['mrr']:.3f}).", ""]
     if primary != "gold":
         L += ["> ⚠️ The gold set is not labelled yet, so the headline numbers come from the automatic "
               "known-item smoke set. Label `eval/gold_queries.jsonl` and regenerate this report.", ""]
@@ -126,8 +176,7 @@ def render_markdown(r: dict[str, Any]) -> str:
     L += ["## 4. Retrieval effectiveness", "",
           "| Eval set | Method | Queries | Recall@5 | Precision@5 | MRR@10 | Hit@5 |", "|---|---|---|---|---|---|---|"]
     for name, e in eff.items():
-        for label, key in (("single-shot", "single_shot"), ("agentic loop", "agentic_loop")):
-            o = e[key]
+        for label, o in e["methods"].items():
             L.append(f"| {name} | {label} | {e['n_queries']} | " + " | ".join(_fmt(o.get(m)) for m in METRICS) + " |")
     L += ["", f"**Per domain ({primary}, single-shot):**", "",
           "| Domain | Queries | Recall@5 | Precision@5 | MRR | Hit@5 |", "|---|---|---|---|---|---|"]
@@ -144,6 +193,11 @@ def render_markdown(r: dict[str, Any]) -> str:
           f"- Insufficient-evidence rate: **{a['insufficient_evidence_rate']:.0%}** "
           f"(policy: `{c.get('insufficient_policy')}`)",
           f"- Errors raised inside the loop: {a['errors']}", ""]
+    hb = r.get("hard_set_behaviour")
+    if hb:
+        L += [f"On the hard set the loop rewrote more often: accepted on the first attempt for "
+              f"**{hb['accepted_first_attempt_rate']:.0%}**, mean retries **{hb['mean_retries']}**, "
+              f"evidence status {hb['evidence_status']}.", ""]
 
     sq = lat["search"]["single_query"]
     L += ["## 6. Response times", "", "| Measurement | p50 (ms) | p95 (ms) | mean (ms) |", "|---|---|---|---|",
@@ -173,7 +227,9 @@ def render_markdown(r: dict[str, Any]) -> str:
           "Precision@5 = relevant results in the top 5 ÷ 5; MRR = 1 / rank of the first relevant result (depth 10).",
           "- **Smoke known-item** queries are sentences copied from random chunks. They test the pipeline, not answer "
           "quality, and generic academic sentences make them pessimistic.",
-          "- **Gold** relevance labels were pooled from the system's own top-10 results (global and domain-filtered), "
+          "- **Hard** queries are vague, abbreviated or keyword-only rewordings of the gold questions and reuse their "
+          "relevance labels, to test whether query rewriting recovers relevant passages.",
+          "- **Gold** relevance labels were LLM-assisted and spot-checked by the author. They were pooled from the system's own top-10 results (global and domain-filtered), "
           "which can favour the configuration used for labelling.",
           "- **Assessment thresholds** are heuristic (top-1 cosine + keyword coverage), calibrated on the primary set.",
           "- **Latency** was measured on the machine that generated this report; GPU vs CPU changes it substantially.", ""]

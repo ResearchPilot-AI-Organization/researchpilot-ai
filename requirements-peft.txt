@@ -1,0 +1,7 @@
+# PEFT phase (Member 2): LoRA / QLoRA fine-tuning of Qwen2.5-3B-Instruct.
+# 1. Install PyTorch for your hardware first (NVIDIA: https://pytorch.org/get-started/locally/).
+# 2. pip install -r requirements-peft.txt
+# QLoRA needs an NVIDIA GPU (8 GB+); a free Google Colab T4 works. bitsandbytes has native Windows wheels.
+-r requirements-generation.txt
+peft>=0.13
+bitsandbytes>=0.45

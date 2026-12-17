@@ -1,0 +1,150 @@
+{
+ "description": "Hard (vague / abbreviated / keyword-only) rewordings of the gold questions, in run_baseline.py format. Use with run_baseline.py and run_agentic.py to test whether the agentic retry loop helps generation.",
+ "questions": [
+  {
+   "id": "hard-llm-01",
+   "domain": "LLM",
+   "question": "bigger model more data what happens to the loss"
+  },
+  {
+   "id": "hard-llm-02",
+   "domain": "LLM",
+   "question": "chinchilla style tokens per parameter"
+  },
+  {
+   "id": "hard-llm-03",
+   "domain": "LLM",
+   "question": "why does tuning on instructions help zero shot"
+  },
+  {
+   "id": "hard-llm-04",
+   "domain": "LLM",
+   "question": "RLHF for doing what users actually want"
+  },
+  {
+   "id": "hard-llm-05",
+   "domain": "LLM",
+   "question": "CoT why it works"
+  },
+  {
+   "id": "hard-llm-07",
+   "domain": "LLM",
+   "question": "make transformers handle much longer inputs"
+  },
+  {
+   "id": "hard-llm-08",
+   "domain": "LLM",
+   "question": "how do people measure LLM hallucination types"
+  },
+  {
+   "id": "hard-llm-09",
+   "domain": "LLM",
+   "question": "DPO vs PPO"
+  },
+  {
+   "id": "hard-llm-10",
+   "domain": "LLM",
+   "question": "skills that only show up in big LLMs"
+  },
+  {
+   "id": "hard-rag-01",
+   "domain": "RAG",
+   "question": "does RAG stop hallucinations"
+  },
+  {
+   "id": "hard-rag-02",
+   "domain": "RAG",
+   "question": "DPR or BM25 which is better"
+  },
+  {
+   "id": "hard-rag-03",
+   "domain": "RAG",
+   "question": "Self-RAG retrieval decision"
+  },
+  {
+   "id": "hard-rag-04",
+   "domain": "RAG",
+   "question": "best way to split documents for RAG"
+  },
+  {
+   "id": "hard-rag-05",
+   "domain": "RAG",
+   "question": "reranking precision"
+  },
+  {
+   "id": "hard-rag-06",
+   "domain": "RAG",
+   "question": "rewrite the search query to find more documents"
+  },
+  {
+   "id": "hard-rag-07",
+   "domain": "RAG",
+   "question": "checking a RAG answer actually comes from the context"
+  },
+  {
+   "id": "hard-rag-08",
+   "domain": "RAG",
+   "question": "why do RAG pipelines fail"
+  },
+  {
+   "id": "hard-rag-09",
+   "domain": "RAG",
+   "question": "keyword plus vector search together"
+  },
+  {
+   "id": "hard-rag-10",
+   "domain": "RAG",
+   "question": "GraphRAG knowledge graph retrieval"
+  },
+  {
+   "id": "hard-agent-01",
+   "domain": "Agentic AI",
+   "question": "ReAct thought action observation"
+  },
+  {
+   "id": "hard-agent-02",
+   "domain": "Agentic AI",
+   "question": "teaching LLMs to call APIs"
+  },
+  {
+   "id": "hard-agent-03",
+   "domain": "Agentic AI",
+   "question": "agents learning from their mistakes"
+  },
+  {
+   "id": "hard-agent-04",
+   "domain": "Agentic AI",
+   "question": "agent memory for long tasks"
+  },
+  {
+   "id": "hard-agent-05",
+   "domain": "Agentic AI",
+   "question": "splitting work among several agents"
+  },
+  {
+   "id": "hard-agent-06",
+   "domain": "Agentic AI",
+   "question": "benchmarks for agents doing real world tasks"
+  },
+  {
+   "id": "hard-agent-07",
+   "domain": "Agentic AI",
+   "question": "break a big task into smaller steps agent"
+  },
+  {
+   "id": "hard-agent-08",
+   "domain": "Agentic AI",
+   "question": "risks of agents acting on their own"
+  },
+  {
+   "id": "hard-agent-09",
+   "domain": "Agentic AI",
+   "question": "agentic RAG when to search again"
+  },
+  {
+   "id": "hard-agent-10",
+   "domain": "Agentic AI",
+   "question": "code as actions for agents"
+  }
+ ]
+}

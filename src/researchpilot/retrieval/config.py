@@ -104,7 +104,7 @@ class RetrievalConfig:
             if key not in names:
                 raise AttributeError(f"Unknown RetrievalConfig field: {key}")
             if key in {"chunks_path", "persist_dir"}:
-                value = Path(value)
+                value = Path(str(value).replace("\\", "/"))   # portable: files saved on Windows load on Linux/Mac
             elif key == "expected_domains":
                 value = tuple(value)
             setattr(self, key, value)
@@ -139,8 +139,8 @@ class RetrievalConfig:
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
-        d["chunks_path"] = str(self.chunks_path)
-        d["persist_dir"] = str(self.persist_dir)
+        d["chunks_path"] = self.chunks_path.as_posix()   # always "/" so configs work on every OS
+        d["persist_dir"] = self.persist_dir.as_posix()
         d["expected_domains"] = list(self.expected_domains)
         return d
 

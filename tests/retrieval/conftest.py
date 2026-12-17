@@ -43,6 +43,16 @@ def make_records():
     return rows
 
 
+@pytest.fixture(autouse=True)
+def _isolate_project_config(tmp_path, monkeypatch):
+    """Tests must not depend on the repo's configs/retrieval.json or RP_* variables."""
+    import os
+
+    monkeypatch.setenv("RP_CONFIG", str(tmp_path / "no_project_config.json"))
+    for var in [v for v in os.environ if v.startswith("RP_") and v != "RP_CONFIG"]:
+        monkeypatch.delenv(var, raising=False)
+
+
 @pytest.fixture
 def records():
     return make_records()

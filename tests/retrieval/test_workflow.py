@@ -270,3 +270,79 @@ def test_cli_experiment_benchmark_report_ask(cfg, tmp_path, capsys):
                      "researchpilot.retrieval.graph:extractive_generator", "--policy", "generate", "--json"]) == 0
     out = json.loads(capsys.readouterr().out)
     assert out["answer"] and "evidence_status" in out and out["timings"]
+
+
+def test_config_paths_are_portable(tmp_path):
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"chunks_path": "data\\processed\\retrieval_chunks.json",
+                             "persist_dir": "data\\vector_store\\chroma"}))
+    cfg = RetrievalConfig.from_file(f)
+    assert cfg.chunks_path.as_posix() == "data/processed/retrieval_chunks.json"
+    assert cfg.persist_dir.parts[-1] == "chroma"
+    saved = json.loads(cfg.save(tmp_path / "out.json", keys=["chunks_path", "persist_dir"]).read_text())
+    assert saved == {"chunks_path": "data/processed/retrieval_chunks.json", "persist_dir": "data/vector_store/chroma"}
+
+
+def test_report_hard_set_and_member1_comparison(cfg, embedder, tmp_path, monkeypatch):
+    import researchpilot.retrieval.report as report_mod
+
+    (tmp_path / "m1_fake.py").write_text("def transform_query(q, p, f):\n    return q + ' retrieval tool agent'\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(report_mod, "MEMBER1_TRANSFORMER", "m1_fake:transform_query")
+    chunks, _ = load_chunks(cfg)
+    store = ChromaVectorStore(cfg.persist_dir, cfg.collection_name)
+    store.index_chunks(chunks, embedder)
+    hard = tmp_path / "hard.jsonl"
+    hard.write_text(json.dumps({"query_id": "hard-r1", "query": "DPR wikipedia", "domain": "RAG",
+                                "relevant_paper_ids": ["P-RAG-1"]}))
+    rep = report_mod.build_report(cfg, out_dir=tmp_path / "res", gold_path=_gold(tmp_path), n_latency=3,
+                                  retriever=SemanticRetriever(store, embedder), hard_path=hard)
+    assert set(rep["effectiveness"]) == {"gold", "hard"}
+    methods = rep["effectiveness"]["hard"]["methods"]
+    assert set(methods) == {"single-shot", "agentic loop (rule-based rewrite)", "agentic loop (Member 1 transform)"}
+    assert rep["hard_set_behaviour"]["end_to_end"]["n"] == 1
+    md = (tmp_path / "res" / "RETRIEVAL_REPORT.md").read_text()
+    assert "On the **hard** set" in md and "Member 1 transform" in md and "LLM-assisted" in md
+
+
+def test_report_without_member1_module_has_two_methods(cfg, embedder, tmp_path, monkeypatch):
+    import researchpilot.retrieval.report as report_mod
+
+    monkeypatch.setattr(report_mod, "MEMBER1_TRANSFORMER", "no_such_module_xyz:transform_query")
+    chunks, _ = load_chunks(cfg)
+    store = ChromaVectorStore(cfg.persist_dir, cfg.collection_name)
+    store.index_chunks(chunks, embedder)
+    rep = report_mod.build_report(cfg, out_dir=tmp_path / "r", gold_path=_gold(tmp_path), n_latency=2,
+                                  retriever=SemanticRetriever(store, embedder), hard_path=None)
+    assert list(rep["effectiveness"]["gold"]["methods"]) == ["single-shot", "agentic loop (rule-based rewrite)"]
+
+
+def test_report_with_member1_configured_keeps_rule_based_comparison(cfg, embedder, tmp_path, monkeypatch):
+    import researchpilot.retrieval.report as report_mod
+
+    (tmp_path / "m1_conf.py").write_text("def transform_query(q, p, f):\n    return q + ' agent'\n")
+    monkeypatch.syspath_prepend(str(tmp_path))
+    monkeypatch.setattr(report_mod, "MEMBER1_TRANSFORMER", "m1_conf:transform_query")
+    cfg.query_transformer = "m1_conf:transform_query"
+    chunks, _ = load_chunks(cfg)
+    store = ChromaVectorStore(cfg.persist_dir, cfg.collection_name)
+    store.index_chunks(chunks, embedder)
+    rep = report_mod.build_report(cfg, out_dir=tmp_path / "r", gold_path=_gold(tmp_path), n_latency=2,
+                                  retriever=SemanticRetriever(store, embedder), hard_path=None)
+    assert list(rep["effectiveness"]["gold"]["methods"]) == [
+        "single-shot", "agentic loop (Member 1 transform)", "agentic loop (rule-based rewrite)"]
+
+
+def test_missing_configured_transformer_falls_back_to_rule_based(caplog):
+    cfg = RetrievalConfig(query_transformer="no_such_pkg_xyz.mod:transform_query", max_retries=1)
+    with caplog.at_level("WARNING"):
+        out = run_retrieval(build_retrieval_graph(FakeRetriever(), cfg=cfg), Q)
+    assert out["retry_count"] == 1 and len(out["query_history"]) == 2      # loop still works
+    assert "unavailable" in caplog.text
+
+
+def test_project_config_file_is_ignored_by_tests(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "retrieval.json").write_text(json.dumps({"embedding_model": "should-not-load"}))
+    assert RetrievalConfig.from_env().embedding_model != "should-not-load"
