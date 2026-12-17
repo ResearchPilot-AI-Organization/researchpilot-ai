@@ -1,139 +1,147 @@
-# Retrieval Engineering — `researchpilot.retrieval`
+# Retrieval & Agentic Workflow — `researchpilot.retrieval`
 
-Owner: Member 2 (embeddings, vector search, retrieval feedback and retry loops, retrieval tests, data pipeline) · Branch: `feature/retrieval`
+Owner: **Member 2** · Branch: `feature/retrieval`
 
-Milestone 1: semantic search over the finalized 162-paper corpus (15,495 chunks; LLM / RAG / Agentic AI), returning passages with complete source metadata (paper ID, title, pages, domain).
+Deliverables: a working agentic retrieval pipeline, the LangGraph workflow, and a retrieval evaluation report (`eval/results/RETRIEVAL_REPORT.md`).
 
 ## Layout
 
 ```
 src/researchpilot/retrieval/
-  config.py        RetrievalConfig (defaults, RP_* env vars, expected corpus shape)
-  schema.py        Chunk, RetrievedPassage, field aliases, domain normalisation
-  loader.py        read .jsonl/.json/.parquet/.csv -> normalise -> validate
-  embedder.py      Sentence-Transformers wrapper (+ offline HashingEmbedder for CI)
-  vector_store.py  persistent ChromaDB (cosine) + index manifest + resumable indexing
-  retriever.py     SemanticRetriever.search / search_batch (top-k, domain/paper filters)
-  evaluation.py    Recall@k, Precision@k, Hit@k, MRR, per-domain report, smoke-set generator
-  graph.py         LangGraph retrieval feedback + bounded retry loop (RetrievalState, nodes, RRF fusion)
+  config.py        RetrievalConfig: defaults < configs/retrieval.json < RP_* env < CLI flags
+  schema.py        Chunk, RetrievedPassage (paper_id, title, pages, domain, score, citation)
+  loader.py        load + validate data/processed/retrieval_chunks.json
+  embedder.py      Sentence-Transformers wrapper (+ offline hashing embedder for tests)
+  vector_store.py  persistent ChromaDB (cosine), resumable indexing, model-mismatch guard
+  retriever.py     SemanticRetriever, get_retriever() (cached, for the API)
+  graph.py         LangGraph workflow: assessment, conditional rewrite, bounded retry, evidence, generate
+  evaluation.py    Recall@k, Precision@k, Hit@k, MRR (+ per domain), labelling helpers
+  experiments.py   compare configurations -> finalized configs/retrieval.json
+  benchmark.py     response times (cold start, search, agentic loop, per node)
+  report.py        RETRIEVAL_REPORT.md
   cli.py           python -m researchpilot.retrieval <command>
-tests/retrieval/   pytest suite (no model download needed)
-eval/gold_queries.jsonl   30 draft gold queries (10 per domain), to be labelled
+tests/retrieval/   70 offline tests (retrieval, retry loop, workflow, hooks, experiments, report)
 ```
 
-## Setup
+## Setup (Anaconda Prompt)
 
-```bash
-python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+```bat
+conda activate researchpilot
 pip install -r requirements-retrieval.txt
-export PYTHONPATH=src                                   # Windows PowerShell: $env:PYTHONPATH="src"
-export RP_CHUNKS_PATH=data/processed/retrieval_chunks.json   # default; only needed if it moves
+set PYTHONPATH=src
+pytest tests/retrieval -q
 ```
 
-## Pipeline
+## Commands
 
-```bash
-# 1. Load + validate (fails if not 15,495 chunks / 162 papers / 3 domains, duplicate IDs, missing pages...)
-python -m researchpilot.retrieval validate
-
-# 2. Embed + build the persistent ChromaDB index  (data/vector_store/chroma)
-python -m researchpilot.retrieval index            # resumable; add --rebuild to start over
-python -m researchpilot.retrieval index --limit 500 # quick trial run
-
-# 3. Search
-python -m researchpilot.retrieval search "How does Self-RAG decide when to retrieve?" -k 5
-python -m researchpilot.retrieval search "tool-using agents" -k 10 --domain "Agentic AI" --json
-
-# 3b. Search with the LangGraph feedback + bounded retry loop
-python -m researchpilot.retrieval ask "How does Self-RAG decide when to retrieve?" -k 5 --domain RAG
-
-# 4. Evaluate
-python -m researchpilot.retrieval make-smoke-eval                      # automatic sanity check
-python -m researchpilot.retrieval evaluate --eval-set eval/smoke_queries.jsonl
-python -m researchpilot.retrieval label-sheet                          # gold candidates -> CSV
-#   ...mark relevant=1 in eval/labeling/gold_candidates.csv...
-python -m researchpilot.retrieval apply-labels
-python -m researchpilot.retrieval evaluate --eval-set eval/gold_queries.jsonl --out eval/results/bge-small
-python -m researchpilot.retrieval evaluate --eval-set eval/gold_queries.jsonl --graph --out eval/results/bge-small-graph
-```
-
-If the dataset uses different column names, the loader auto-detects common ones (`text`/`content`/`page_content`, `paper_id`/`doc_id`, `page`/`page_number`, nested `metadata` dicts, `pages: [3, 4]`...). Otherwise map them explicitly:
-`--field-map text=body paper_id=arxiv page_start=pg`.
-
-## Python API
-
-```python
-from researchpilot.retrieval import RetrievalConfig, SemanticRetriever
-
-retriever = SemanticRetriever.from_config(RetrievalConfig.from_env())
-for p in retriever.search("query rewriting for retrieval", top_k=5, domain="RAG"):
-    print(p.rank, f"{p.score:.3f}", p.citation())   # Title [paper_id], p. 7
-    p.to_dict()  # chunk_id, paper_id, title, text, page_start, page_end, pages, domain, score, citation, metadata
-```
-
-## Design decisions
-
-| Decision | Why |
+| Command | What it does |
 |---|---|
-| Default model `BAAI/bge-small-en-v1.5` (384-d) | Strong retrieval quality for its size, 512-token window (MiniLM truncates at 256), fast on CPU. Compare against `BAAI/bge-base-en-v1.5`, `intfloat/e5-base-v2` and `all-mpnet-base-v2` with `--model X --collection chunks_X`. |
-| Query/passage prefixes chosen per model family | BGE/E5/Nomic were trained with instructions; leaving them out costs recall. |
-| Embed `title + text`, store raw `text` | The title gives each chunk paper-level context; the citation text stays clean. |
-| Cosine distance, L2-normalised vectors | `score = 1 - distance` is a true cosine similarity in [−1, 1]. |
-| Our own embeddings, never Chroma's default | One model for indexing and querying. `index_manifest.json` records the model, and a mismatch raises `IndexMismatchError`. |
-| Resumable upserts keyed by `chunk_id` | An interrupted build continues where it stopped. Re-indexing is idempotent. |
-| Strict validation by default | The dataset is finalized, so a count mismatch means the wrong file. Use `--no-strict` to downgrade it to a warning. |
+| `validate` | Checks the dataset: 15,495 chunks, 162 papers, 3 domains, IDs, pages |
+| `index [--rebuild]` | Embeds the chunks and builds the persistent Chroma index |
+| `search "q" -k 5 [--domain RAG]` | Single-shot semantic search |
+| `ask "q" -k 5 [--generator mod:fn] [--policy abstain\|generate]` | Full agentic pipeline: evidence status, answer, timings |
+| `label-sheet` / `apply-labels` | Builds the gold-set relevance labels |
+| `evaluate --eval-set ... [--graph]` | Recall@5, Precision@5, MRR, for single-shot or the agentic loop |
+| `experiment --models A B [--title both]` | Compares configurations and writes `configs/retrieval.json` |
+| `benchmark` | Response times: cold start, search p50/p95, loop p50/p95, time per node |
+| `report` | Writes `eval/results/RETRIEVAL_REPORT.md` (the evaluation report deliverable) |
 
-## Evaluation protocol
+## Finalizing the configuration
 
-* **Metrics:** Recall@5, Precision@5 and MRR are the headline numbers. Hit@k and cut-offs 1/3/10 are also reported, all macro-averaged over queries and broken down by domain. MRR is computed over the retrieval depth (MRR@10).
-* **Relevance levels:** chunk-level when `relevant_chunk_ids` is labelled, otherwise paper-level. Paper-level Recall@k counts distinct relevant papers. Report which level you used.
-* **Smoke set** (`make-smoke-eval`): known-item sentence queries plus title queries. It checks that the pipeline is wired correctly (known-item Recall@5 should be well above 0.8 with a real model). It is **not** a benchmark.
-* **Gold set** (`eval/gold_queries.jsonl`): 30 draft questions, 10 per domain. Candidates are pooled from global and domain-filtered top-10 runs (`label-sheet`) and judged by a person. Ideally two teammates label each query and disagreements are resolved. Extend the set to 50+ queries if time allows.
-* **Saved outputs:** `eval/results/<run>/summary.json`, `per_query.jsonl` and `report.txt`. Paste the summary table into the PR.
+```bat
+python -m researchpilot.retrieval experiment --models BAAI/bge-small-en-v1.5 BAAI/bge-base-en-v1.5
+```
+Each variant (model × title-in-embedding) is indexed into its own collection, evaluated on the gold set (or the smoke set if gold isn't labelled yet) and timed. The best variant is chosen by Recall@5, then MRR, then p95 latency. It is written to `configs/retrieval.json` together with grading thresholds calibrated on that model's scores. Every command and `get_retriever()` then pick up that file automatically. **Commit `configs/retrieval.json`.**
 
-## LangGraph: retrieval feedback and bounded retry (`graph.py`)
+## The LangGraph workflow (`graph.py`)
 
 ```
-START → retrieve → evaluate_retrieval ──sufficient / retries exhausted──→ finalize_retrieval → END
+START → retrieve → evaluate_retrieval ──sufficient / partial* / retries used up──→ finalize_retrieval → generate → END
             ▲               │
             └── rewrite_query ◄── insufficient and retry_count < max_retries
+                                                   (* partial also retries if retry_on_partial=true)
 ```
 
-* **evaluate_retrieval** grades each attempt as `sufficient`, `partial` or `insufficient`. It uses the top-1 cosine score and the share of question keywords that appear in the top 3 passages. Thresholds are `RP_SUFFICIENT_SCORE` and `RP_PARTIAL_SCORE`; calibrate them on the gold set.
-* **rewrite_query** calls Member 1's query transformer (see the contract below). If none is supplied, or it fails or repeats an earlier query, a rule-based fallback is used and the error is recorded in `errors`. On the last retry, the domain filter is dropped.
-* **Bounded retry:** `max_retries` (default 2) caps the rewrites at that many, so there are at most 3 retrieval attempts.
-* **finalize_retrieval** fuses all attempts with Reciprocal Rank Fusion. The original query weighs as much as all the rewrites combined.
+| Checklist item | Implementation |
+|---|---|
+| Retrieval quality assessment | `evaluate_retrieval` grades sufficient/partial/insufficient from the top-1 cosine and question-keyword coverage, and explains the grade in `retrieval_feedback` |
+| Conditional query rewriting and retries | `route`: only insufficient evidence is rewritten by default. `rewrite_query` calls Member 1's transformer, falls back to rules, and drops the domain filter on the last retry |
+| Maximum retry limit | `max_retries` (default 2, so at most 3 retrieval attempts) |
+| Insufficient-evidence handling | `finalize_retrieval` sets `evidence_status` (the best grade over all attempts) and `insufficient_evidence`. With policy `abstain`, the generator is skipped and `INSUFFICIENT_EVIDENCE_ANSWER` plus the best passages are returned. With `generate`, the generator is called with `insufficient_evidence=True` so it can hedge |
+| Results from multiple attempts | Reciprocal Rank Fusion, with the original query weighted as much as all the rewrites combined |
+| Response times | Each node appends `{"node", "ms"}` to `timings`. `summarize_timings(state)` totals them |
 
 ## Integration contracts
 
-**Member 1: query transformation and graph integration**
-
+**Member 1: query transformation** (plug in without code changes)
 ```python
+# their module, e.g. src/researchpilot/query/transform.py
 def transform_query(question: str, previous_query: str, feedback: str) -> str: ...
-# feedback example: "top1=0.512 mean@3=0.498 coverage=40%; missing terms: self-rag, critique"
+```
+```bat
+set RP_QUERY_TRANSFORMER=researchpilot.query.transform:transform_query
+```
+Alternatively, put `"query_transformer": "researchpilot.query.transform:transform_query"` in `configs/retrieval.json`. If it raises or repeats an earlier query, the rule-based fallback is used and the error is recorded in `errors`.
 
-from researchpilot.retrieval import RetrievalNodes, add_retrieval_nodes, get_retriever, RetrievalConfig
+**Member 1: graph integration and API**
+```python
+from researchpilot.retrieval import RetrievalConfig, RetrievalNodes, add_retrieval_nodes, get_retriever
 cfg = RetrievalConfig.from_env()
-nodes = RetrievalNodes.from_config(get_retriever(cfg), cfg, transformer=transform_query)
-entry = add_retrieval_nodes(builder, nodes, next_node="generate")   # inside the main StateGraph
+entry = add_retrieval_nodes(builder, RetrievalNodes.from_config(get_retriever(cfg), cfg), next_node="generate")
 builder.add_edge("route_query", entry)
 ```
-The shared `ResearchState` must include the fields of `RetrievalState` (see `docs/research_state_proposal.md`).
+The shared `ResearchState` must contain the `RetrievalState` fields (see `docs/research_state_proposal.md`).
 
-**Member 3: grounded generation and citations.** Read `state["retrieved_passages"]`, a ranked list of dicts:
-`rank, chunk_id, paper_id, title, text, page_start, page_end, pages, domain, score, citation, metadata`.
-Use `citation` (for example `Title [paper_id], p. 7`) or the individual fields for evidence display.
+**Member 3: generation layer (connected)**
 
-**API:** call `get_retriever()` once per process. It caches the embedding model and the Chroma client.
+`retrieval/generation.py` feeds the passages your agentic loop selected into Member 3's own generation chain (`retrieval/baseline.py`: numbered evidence, QA prompt, citation resolution, `INSUFFICIENT_EVIDENCE:` detection). Both pipelines therefore share the prompt, model and citation logic, and both return a `ResearchResponse` (`contracts.py`). **Only retrieval differs**, which is what the comparison has to isolate. A parity test checks this.
 
-## Tests
+```python
+from researchpilot.retrieval import RetrievalConfig, get_retriever
+from researchpilot.intelligence.model_factory import build_chat_model
+from researchpilot.retrieval.generation import answer_query_agentic
+cfg = RetrievalConfig.from_env()
+response, trace = answer_query_agentic("How does Self-RAG decide when to retrieve?",
+                                       get_retriever(cfg), build_chat_model(), cfg, with_trace=True)
+```
 
-`pytest tests/retrieval -q` runs 52 tests offline, using a hashing embedder and no model download:
-* `test_loader.py`: formats, field aliases, wrapped JSON, validation errors
-* `test_index_and_search.py`: persistence, metadata, top-k, filters, resume, model-mismatch guard
-* `test_evaluation.py`: metric formulas, end-to-end evaluation, CLI, labelling round-trip
-* `test_graph_retry.py`: grading, bounded retry (0–3), the transformer hook and its failure fallback, domain widening, RRF fusion, wiring into a parent graph, and an end-to-end run on Chroma
+| Situation | Result |
+|---|---|
+| Evidence sufficient or partial | Member 3's chain answers; `pipeline="agentic_rag"` |
+| Evidence still insufficient after the retries, policy `abstain` (default) | No LLM call; `insufficient_evidence=True`, `stop_reason="insufficient_retrieval"`, best evidence attached |
+| Evidence insufficient, policy `generate` | Member 3's chain answers, and the model may answer `INSUFFICIENT_EVIDENCE:` itself |
 
-## Not in this milestone
+Command line:
+```bat
+set RP_LLM_PROVIDER=fake
+python -m researchpilot.retrieval ask "How does Self-RAG decide when to retrieve?" --llm
+python scripts/run_agentic.py --compare eval/results/baseline_rag/<baseline_run_id>
+```
+In the first command, `fake` is a dry run; leave `RP_LLM_PROVIDER` unset to use the default Qwen2.5-3B. `run_agentic.py` uses the same questions and IDs as `run_baseline.py`, writes `eval/results/agentic_rag/<run_id>/`, and puts the side-by-side table in `comparison.md`.
 
-* LoRA/QLoRA fine-tuning (Member 2, PEFT phase) uses Member 1's training dataset. Member 3 handles adapter integration.
+**Generic generator hook** (any function with this signature):
+```python
+def generate(question: str, evidence: list[dict], evidence_context: str,
+             insufficient_evidence: bool) -> dict:      # must return {"answer": str, ...anything else}
+```
+* `evidence`: ranked passage dicts: `rank, chunk_id, paper_id, title, text, page_start, page_end, pages, domain, score, citation, metadata`
+* `evidence_context`: a ready-to-prompt block. Each `[n]` matches the passage `rank`:
+  ```
+  [1] Self-RAG: Learning to Retrieve, Generate, and Critique [2310.11511], p. 4
+  <passage text>
+  ```
+* Plug it in with `RP_GENERATOR=researchpilot.generation.llm:generate`, or pass `generator=` to `build_agentic_pipeline`. The returned dict is stored in `state["generation"]`, and its `answer` in `state["answer"]`.
+* Until it exists, `researchpilot.retrieval.graph:extractive_generator` stands in so the pipeline can be demonstrated end to end.
+
+## Evaluation report
+
+```bat
+python -m researchpilot.retrieval report
+```
+The report covers the final configuration, the corpus, effectiveness (single-shot vs the agentic loop, overall and per domain), workflow behaviour (retries, evidence status, insufficient-evidence rate), response times, the experiment table, and method notes. **Commit `eval/results/RETRIEVAL_REPORT.md`.**
+
+Gold labels must exist first (`label-sheet` → mark relevant=1 in Excel → `apply-labels`). Without them, the report falls back to the automatic smoke set and says so.
+
+## Not in this phase
+
+LoRA/QLoRA fine-tuning happens in the PEFT phase.
