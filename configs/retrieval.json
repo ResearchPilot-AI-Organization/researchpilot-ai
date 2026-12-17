@@ -1,0 +1,22 @@
+{
+  "chunks_path": "data\\processed\\retrieval_chunks.json",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embed_with_title": false,
+  "persist_dir": "data\\vector_store\\chroma",
+  "collection_name": "exp_bge-small-en-v1-5__notitle",
+  "default_top_k": 5,
+  "max_retries": 2,
+  "sufficient_score": 0.8,
+  "partial_score": 0.7,
+  "min_term_coverage": 0.5,
+  "retry_on_partial": false,
+  "insufficient_policy": "abstain",
+  "_selected_variant": "bge-small-en-v1-5__notitle",
+  "_selected_by": "max Recall@5, then MRR, then lower p95 latency on 'gold'",
+  "_primary_metrics": {
+    "gold:recall@5": 0.5203,
+    "gold:precision@5": 0.5379,
+    "gold:mrr": 0.7262,
+    "gold:hit@5": 0.9655
+  }
+}
