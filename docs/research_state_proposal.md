@@ -47,6 +47,13 @@ class ResearchState(TypedDict, total=False):
     retrieval_grade: Literal["sufficient", "partial", "insufficient"]
     retrieval_score: float                          # top-1 cosine of the latest attempt
     retrieval_feedback: str                         # why it's insufficient; input to rewrite_query
+    grade_history: Annotated[list[str], operator.add]
+    evidence_status: Literal["sufficient", "partial", "insufficient"]   # best over all attempts
+    insufficient_evidence: bool
+    evidence_context: str                           # numbered, cited passages for Member 3's prompt
+    answer: str                                     # filled by generate (Member 3)
+    generation: dict
+    timings: Annotated[list[dict], operator.add]    # [{"node": ..., "ms": ...}]
 
     # --- bounded retry -----------------------------------------------------
     query_history: Annotated[list[str], operator.add]  # appended, for tracing and dedup
@@ -65,8 +72,11 @@ class ResearchState(TypedDict, total=False):
 | `retrieve` | `current_query` (falls back to `question`), `top_k`, `domain_filter` | `current_query`, `retrieved_passages`, `query_history` (+1), `attempts` (+1) |
 | `evaluate_retrieval` | `question`, `retrieved_passages` | `retrieval_grade`, `retrieval_score`, `retrieval_feedback` |
 | `rewrite_query` | `question`, `current_query`, `retrieval_feedback`, `query_history`, `attempts` | `current_query`, `retry_count` (+1), possibly `domain_filter=None` and `errors` |
-| `finalize_retrieval` | `attempts`, `top_k` | `retrieved_passages` (RRF-fused when there was more than one attempt) |
-| route (edge) | `retrieval_grade`, `retry_count`, `max_retries` | returns `"rewrite_query"` or `"finalize_retrieval"` |
+| `finalize_retrieval` | `attempts`, `top_k`, `grade_history` | `retrieved_passages` (RRF-fused when there was more than one attempt), `evidence_status`, `insufficient_evidence`, `evidence_context` |
+| `generate` | `question`, `retrieved_passages`, `evidence_context`, `insufficient_evidence` | `answer`, `generation` (calls Member 3's generator, or abstains) |
+| route (edge) | `retrieval_grade`, `retry_count`, `max_retries` | returns `"rewrite_query"` only for insufficient evidence (or partial, if `retry_on_partial`) |
+
+Every node also appends to `timings`.
 
 When retries are exhausted, the graph continues with the fused result rather than failing.
 

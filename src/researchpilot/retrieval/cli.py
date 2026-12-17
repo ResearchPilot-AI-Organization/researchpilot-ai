@@ -3,7 +3,10 @@
     python -m researchpilot.retrieval validate
     python -m researchpilot.retrieval index [--rebuild]
     python -m researchpilot.retrieval search "query" -k 5 [--domain RAG] [--json]
-    python -m researchpilot.retrieval ask "question" -k 5      # LangGraph feedback + retry loop
+    python -m researchpilot.retrieval ask "question" -k 5      # agentic pipeline (retry loop + evidence)
+    python -m researchpilot.retrieval experiment --models BAAI/bge-small-en-v1.5 BAAI/bge-base-en-v1.5
+    python -m researchpilot.retrieval benchmark                # response times
+    python -m researchpilot.retrieval report                   # eval/results/RETRIEVAL_REPORT.md
     python -m researchpilot.retrieval make-smoke-eval
     python -m researchpilot.retrieval label-sheet   # -> CSV to mark relevant passages
     python -m researchpilot.retrieval apply-labels  # CSV marks -> eval/gold_queries.jsonl
@@ -89,23 +92,99 @@ def cmd_search(args, cfg) -> int:
 
 
 def cmd_ask(args, cfg) -> int:
-    from .graph import build_retrieval_graph, run_retrieval
+    from .graph import build_agentic_pipeline, run_retrieval, summarize_timings
     from .retriever import SemanticRetriever
 
-    graph = build_retrieval_graph(SemanticRetriever.from_config(cfg), cfg=cfg)
+    if args.llm:
+        cfg.generator = "researchpilot.retrieval.generation:generate"   # Member 3's chain + RP_LLM_PROVIDER
+    if args.generator:
+        cfg.generator = args.generator
+    if args.policy:
+        cfg.insufficient_policy = args.policy
+    graph = build_agentic_pipeline(SemanticRetriever.from_config(cfg), cfg)
     out = run_retrieval(graph, args.question, top_k=args.top_k, domain=args.domain, max_retries=args.max_retries)
     if args.json:
         print(json.dumps({k: v for k, v in out.items() if k != "attempts"}, ensure_ascii=False, indent=2, default=str))
         return 0
     print(f'Question: "{args.question}"')
-    print(f"grade={out.get('retrieval_grade')}  retries={out.get('retry_count', 0)}  {out.get('retrieval_feedback', '')}")
+    print(f"evidence={out.get('evidence_status')}  last grade={out.get('retrieval_grade')}  "
+          f"retries={out.get('retry_count', 0)}  insufficient={out.get('insufficient_evidence')}")
+    print(f"feedback: {out.get('retrieval_feedback', '')}")
     print("queries tried:", out.get("query_history"))
+    print("timings (ms):", summarize_timings(out))
     for e in out.get("errors", []):
         print("error:", e)
-    print()
+    if out.get("answer"):
+        print("\nANSWER:\n" + out["answer"])
+    for c in (out.get("generation") or {}).get("response", {}).get("citations", []):
+        print("  " + c.get("reference", ""))
+    print("\nEVIDENCE:")
     for p in out.get("retrieved_passages", []):
         snippet = " ".join(p["text"].split())[:220]
         print(f"[{p['rank']}] score={p['score']:.3f}  {p['citation']}\n    {snippet}…\n")
+    return 0
+
+
+def cmd_benchmark(args, cfg) -> int:
+    from .benchmark import benchmark_graph, benchmark_search, cold_start
+    from .evaluation import load_eval_set
+    from .graph import build_retrieval_graph
+
+    startup, retriever = cold_start(cfg)
+    queries = [q.query for q in load_eval_set(args.eval_set)][: args.n] if Path(args.eval_set).exists() else []
+    if not queries:
+        raise SystemExit(f"no queries in {args.eval_set}")
+    result = {"startup": startup,
+              "search": benchmark_search(retriever, queries, top_k=cfg.default_top_k),
+              "agentic_loop": benchmark_graph(build_retrieval_graph(retriever, cfg=cfg), queries, top_k=cfg.default_top_k)}
+    print(json.dumps(result, indent=2))
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"saved -> {out}")
+    return 0
+
+
+def cmd_experiment(args, cfg) -> int:
+    from .evaluation import EvalQuery, load_eval_set, make_smoke_eval_set
+    from .experiments import finalize_config, run_experiments, save_experiment_results
+    from .loader import load_chunks
+
+    chunks, report = load_chunks(cfg)
+    sets = {}
+    gold_path = Path(args.eval_set)
+    if gold_path.exists():
+        gold = [q for q in load_eval_set(gold_path) if q.labelled]
+        if gold:
+            sets["gold"] = gold
+    smoke = [EvalQuery(r["query_id"], r["query"], set(r["relevant_chunk_ids"]), set(), r.get("domain"))
+             for r in make_smoke_eval_set(chunks, n_known_item=args.n_smoke) if r["type"] == "known_item"]
+    if smoke:
+        sets["smoke_known_item"] = smoke
+    if not sets:
+        raise SystemExit("No evaluation queries: label eval/gold_queries.jsonl first")
+    titles = {"both": (True, False), "on": (True,), "off": (False,)}[args.title]
+    results = run_experiments(cfg, chunks, sets, models=args.models or [cfg.embedding_model], title_options=titles,
+                              fingerprint=report.stats.get("fingerprint"))
+    out = save_experiment_results(results, args.out)
+    ps = results["primary_eval_set"]
+    print(f"\nprimary eval set: {ps}")
+    for v in results["variants"]:
+        mark = "  <== best" if v is results["best"] else ""
+        print(f"  {v['variant']:<40} R@5={v[ps + ':recall@5']:.3f}  P@5={v[ps + ':precision@5']:.3f}  "
+              f"MRR={v[ps + ':mrr']:.3f}  p95={v['p95_ms']}ms{mark}")
+    print(f"saved {out / 'experiments.csv'}")
+    if not args.no_save_config:
+        path = finalize_config(cfg, results, args.config_out)
+        print(f"finalized config -> {path}  (picked up automatically by every command)")
+    return 0
+
+
+def cmd_report(args, cfg) -> int:
+    from .report import build_report
+
+    rep = build_report(cfg, out_dir=args.out, gold_path=args.eval_set, n_smoke=args.n_smoke, n_latency=args.n)
+    print((Path(args.out) / "RETRIEVAL_REPORT.md").read_text(encoding="utf-8"))
     return 0
 
 
@@ -230,8 +309,39 @@ def main(argv=None) -> int:
     p.add_argument("-k", "--top-k", type=int, default=None)
     p.add_argument("--domain", choices=["LLM", "RAG", "Agentic AI"])
     p.add_argument("--max-retries", type=int, default=None)
+    p.add_argument("--generator", help="module:function for Member 3's generator "
+                   "(demo: researchpilot.retrieval.graph:extractive_generator)")
+    p.add_argument("--llm", action="store_true",
+                   help="answer with Member 3's generation chain (model from RP_LLM_PROVIDER / RP_LLM_MODEL)")
+    p.add_argument("--policy", choices=["abstain", "generate"], help="insufficient-evidence policy")
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_ask)
+
+    p = sub.add_parser("experiment", help="compare configurations and write the finalized configs/retrieval.json")
+    _add_common(p)
+    p.add_argument("--models", nargs="+", help="embedding models to compare (default: current model)")
+    p.add_argument("--title", choices=["both", "on", "off"], default="both", help="embed title with chunk text")
+    p.add_argument("--eval-set", default="eval/gold_queries.jsonl")
+    p.add_argument("--n-smoke", type=int, default=150)
+    p.add_argument("--out", default="eval/results")
+    p.add_argument("--config-out", default="configs/retrieval.json")
+    p.add_argument("--no-save-config", action="store_true")
+    p.set_defaults(fn=cmd_experiment)
+
+    p = sub.add_parser("benchmark", help="response times: cold start, search and agentic loop latency")
+    _add_common(p)
+    p.add_argument("--eval-set", default="eval/gold_queries.jsonl")
+    p.add_argument("-n", type=int, default=50)
+    p.add_argument("--out", default="eval/results/benchmark.json")
+    p.set_defaults(fn=cmd_benchmark)
+
+    p = sub.add_parser("report", help="full retrieval evaluation report -> eval/results/RETRIEVAL_REPORT.md")
+    _add_common(p)
+    p.add_argument("--eval-set", default="eval/gold_queries.jsonl")
+    p.add_argument("--n-smoke", type=int, default=150)
+    p.add_argument("-n", type=int, default=50, help="queries used for latency measurement")
+    p.add_argument("--out", default="eval/results")
+    p.set_defaults(fn=cmd_report)
 
     p = sub.add_parser("make-smoke-eval", help="generate an automatic sanity-check eval set")
     _add_common(p)
