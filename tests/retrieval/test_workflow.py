@@ -331,3 +331,18 @@ def test_report_with_member1_configured_keeps_rule_based_comparison(cfg, embedde
                                   retriever=SemanticRetriever(store, embedder), hard_path=None)
     assert list(rep["effectiveness"]["gold"]["methods"]) == [
         "single-shot", "agentic loop (Member 1 transform)", "agentic loop (rule-based rewrite)"]
+
+
+def test_missing_configured_transformer_falls_back_to_rule_based(caplog):
+    cfg = RetrievalConfig(query_transformer="no_such_pkg_xyz.mod:transform_query", max_retries=1)
+    with caplog.at_level("WARNING"):
+        out = run_retrieval(build_retrieval_graph(FakeRetriever(), cfg=cfg), Q)
+    assert out["retry_count"] == 1 and len(out["query_history"]) == 2      # loop still works
+    assert "unavailable" in caplog.text
+
+
+def test_project_config_file_is_ignored_by_tests(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "configs").mkdir()
+    (tmp_path / "configs" / "retrieval.json").write_text(json.dumps({"embedding_model": "should-not-load"}))
+    assert RetrievalConfig.from_env().embedding_model != "should-not-load"

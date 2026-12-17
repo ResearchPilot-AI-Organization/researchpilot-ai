@@ -228,7 +228,13 @@ class RetrievalNodes:
 
     @classmethod
     def from_config(cls, retriever, cfg: RetrievalConfig, transformer: QueryTransformer | None = None):
-        transformer = transformer or load_callable(cfg.query_transformer)
+        if transformer is None and cfg.query_transformer:
+            try:
+                transformer = load_callable(cfg.query_transformer)
+            except (ImportError, AttributeError) as exc:   # e.g. teammate's module not merged yet
+                log.warning("query_transformer %r unavailable (%s); using the rule-based rewrite",
+                            cfg.query_transformer, exc)
+                transformer = None
         return cls(retriever, transformer, GraderConfig.from_config(cfg), cfg.default_top_k, cfg.max_retries,
                    cfg.retry_on_partial)
 
