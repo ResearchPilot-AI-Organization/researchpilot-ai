@@ -13,6 +13,9 @@ Retrieval-side types (``Chunk``, ``RetrievedPassage``) are defined by Member 2 i
 
 from __future__ import annotations
 
+from typing import Literal
+from .retrieval.graph import RetrievalState
+
 from pydantic import BaseModel, Field, computed_field
 
 
@@ -101,3 +104,14 @@ class ResearchResponse(BaseModel):
 
     def references(self) -> str:
         return "\n".join(c.reference for c in self.citations)
+
+
+# Shared agentic workflow state
+
+Route = Literal["research", "general", "ambiguous", "out_of_scope"]
+
+
+class ResearchState(RetrievalState, total=False):
+    route: Route
+    clarification_question: str
+    answer: str
