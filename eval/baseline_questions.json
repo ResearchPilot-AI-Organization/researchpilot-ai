@@ -1,0 +1,17 @@
+{
+  "description": "Fixed questions for the conventional RAG baseline. Each one targets papers in the 162-paper corpus. Reuse the same ids when evaluating the agentic pipeline so results can be compared question by question.",
+  "questions": [
+    {"id": "llm-01", "domain": "LLM", "question": "How does LoRA reduce the number of trainable parameters when fine-tuning a large language model?"},
+    {"id": "llm-02", "domain": "LLM", "question": "What does QLoRA add on top of LoRA to make fine-tuning fit on a single GPU?"},
+    {"id": "llm-03", "domain": "LLM", "question": "How does the position of relevant information in a long context affect language model performance?"},
+    {"id": "llm-04", "domain": "LLM", "question": "Why do calibrated language models necessarily hallucinate?"},
+    {"id": "rag-01", "domain": "RAG", "question": "How does Self-RAG decide when to retrieve and how does it critique its own generations?"},
+    {"id": "rag-02", "domain": "RAG", "question": "How does Corrective RAG handle retrieved documents that are irrelevant or incorrect?"},
+    {"id": "rag-03", "domain": "RAG", "question": "What metrics does Ragas use to evaluate retrieval-augmented generation without human references?"},
+    {"id": "rag-04", "domain": "RAG", "question": "How does Dense Passage Retrieval train its question and passage encoders?"},
+    {"id": "agent-01", "domain": "Agentic AI", "question": "How does ReAct interleave reasoning traces and actions, and why does that help?"},
+    {"id": "agent-02", "domain": "Agentic AI", "question": "How does Reflexion use verbal feedback to improve an agent across trials?"},
+    {"id": "agent-03", "domain": "Agentic AI", "question": "How does ToolLLM collect data and train models to use thousands of real-world APIs?"},
+    {"id": "agent-04", "domain": "Agentic AI", "question": "Can multi-agent debate make language models more robust to adversarial attacks?"}
+  ]
+}
