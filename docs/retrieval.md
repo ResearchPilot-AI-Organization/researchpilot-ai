@@ -44,7 +44,7 @@ pytest tests/retrieval -q
 | `evaluate --eval-set ... [--graph]` | Recall@5, Precision@5, MRR, for single-shot or the agentic loop |
 | `experiment --models A B [--title both]` | Compares configurations and writes `configs/retrieval.json` |
 | `benchmark` | Response times: cold start, search p50/p95, loop p50/p95, time per node |
-| `report` | Writes `eval/results/RETRIEVAL_REPORT.md` (the evaluation report deliverable) |
+| `report [--hard-set eval/hard_queries.jsonl]` | Writes `eval/results/RETRIEVAL_REPORT.md` (the evaluation report deliverable) |
 
 ## Finalizing the configuration
 
@@ -133,6 +133,23 @@ def generate(question: str, evidence: list[dict], evidence_context: str,
 * Plug it in with `RP_GENERATOR=researchpilot.generation.llm:generate`, or pass `generator=` to `build_agentic_pipeline`. The returned dict is stored in `state["generation"]`, and its `answer` in `state["answer"]`.
 * Until it exists, `researchpilot.retrieval.graph:extractive_generator` stands in so the pipeline can be demonstrated end to end.
 
+## Evaluation sets
+
+| Set | File | Purpose |
+|---|---|---|
+| Gold | `eval/gold_queries.jsonl` | 30 questions (29 labelled; llm-06 has no relevant passage in the corpus). Headline numbers |
+| Hard | `eval/hard_queries.jsonl` | 29 vague, abbreviated or keyword-only rewordings of the gold questions, with the same labels. Tests whether query rewriting recovers relevant passages |
+| Smoke | generated | Known-item sentences; a sanity check only |
+
+The report evaluates **single-shot**, the **agentic loop with the configured rewriter**, and, while `query_transformer` is unset but Member 1's module `researchpilot.graph.query_transform` is importable, **the agentic loop with Member 1's transformation**. That puts the two rewriters side by side on the gold and hard sets.
+
+## Sharing the index
+
+```bat
+python scripts/export_index.py
+```
+This writes `researchpilot_index.zip`, containing only the final collection plus the config and a README. Teammates unzip it into the repo root. Alternatively, they can rebuild with `python -m researchpilot.retrieval index`, which takes about 2 minutes.
+
 ## Evaluation report
 
 ```bat
@@ -142,6 +159,6 @@ The report covers the final configuration, the corpus, effectiveness (single-sho
 
 Gold labels must exist first (`label-sheet` → mark relevant=1 in Excel → `apply-labels`). Without them, the report falls back to the automatic smoke set and says so.
 
-## Not in this phase
+## PEFT phase
 
-LoRA/QLoRA fine-tuning happens in the PEFT phase.
+LoRA/QLoRA fine-tuning of the generator is described in `docs/peft.md`.

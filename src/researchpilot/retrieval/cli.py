@@ -183,7 +183,8 @@ def cmd_experiment(args, cfg) -> int:
 def cmd_report(args, cfg) -> int:
     from .report import build_report
 
-    rep = build_report(cfg, out_dir=args.out, gold_path=args.eval_set, n_smoke=args.n_smoke, n_latency=args.n)
+    rep = build_report(cfg, out_dir=args.out, gold_path=args.eval_set, n_smoke=args.n_smoke, n_latency=args.n,
+                       hard_path=args.hard_set)
     print((Path(args.out) / "RETRIEVAL_REPORT.md").read_text(encoding="utf-8"))
     return 0
 
@@ -340,6 +341,7 @@ def main(argv=None) -> int:
     p.add_argument("--eval-set", default="eval/gold_queries.jsonl")
     p.add_argument("--n-smoke", type=int, default=150)
     p.add_argument("-n", type=int, default=50, help="queries used for latency measurement")
+    p.add_argument("--hard-set", default="eval/hard_queries.jsonl", help="vague/abbreviated query set ('' to skip)")
     p.add_argument("--out", default="eval/results")
     p.set_defaults(fn=cmd_report)
 
