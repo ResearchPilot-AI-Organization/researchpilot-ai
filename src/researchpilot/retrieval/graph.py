@@ -9,13 +9,21 @@
 * ``rewrite_query`` calls a pluggable **query transformer**. Query transformation is owned by
   Member 1: pass their function as ``transformer=``. Until then, or if it raises, a rule-based
   fallback is used.
-* Retries are bounded by ``max_retries``. After any rewrite, ``finalize_retrieval`` fuses every
+* Rewriting is conditional: only ``insufficient`` evidence triggers a retry by default
+  (``retry_on_partial=True`` also retries ``partial``). Retries are bounded by ``max_retries``. After any rewrite, ``finalize_retrieval`` fuses every
   attempt with Reciprocal Rank Fusion (the original query weighs as much as all rewrites), so
   rewrites add recall without discarding good first-pass hits.
 
+* ``finalize_retrieval`` also decides the evidence status (best grade over all attempts), sets
+  ``insufficient_evidence`` and builds ``evidence_context`` (numbered, cited passages) for Member 3.
+* ``generate`` (optional) calls Member 3's generator. With insufficient evidence and
+  ``insufficient_policy="abstain"`` it skips generation and returns a standard abstention.
+* Every node appends its wall-clock time to ``timings`` (response-time testing).
+
 Integration options:
-  - standalone:     graph = build_retrieval_graph(retriever); run_retrieval(graph, "question")
-  - in the main graph: add_retrieval_nodes(builder, RetrievalNodes(retriever), next_node="generate")
+  - retrieval only:     graph = build_retrieval_graph(retriever); run_retrieval(graph, "question")
+  - full agentic pipeline: build_agentic_pipeline(retriever, cfg, transformer=..., generator=...)
+  - inside the main graph: add_retrieval_nodes(builder, RetrievalNodes(retriever), next_node="generate")
 
 State fields are the retrieval part of the shared ResearchState (see docs/research_state_proposal.md).
 Rename them there first if the team agrees on different names.
@@ -26,11 +34,12 @@ from __future__ import annotations
 import logging
 import operator
 import re
+import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Annotated, Any, Callable, Optional, Sequence, TypedDict
 
-from .config import RetrievalConfig
+from .config import RetrievalConfig, load_callable
 from .schema import RetrievedPassage
 
 log = logging.getLogger(__name__)
@@ -38,11 +47,21 @@ log = logging.getLogger(__name__)
 # Member 1's query transformation plugs in here:
 #   transform_query(question, previous_query, feedback) -> new query string
 QueryTransformer = Callable[[str, str, str], str]
+# Member 3's generator plugs in here (keyword arguments):
+#   generate(question=..., evidence=[passage dicts], evidence_context="[1] ...",
+#            insufficient_evidence=bool) -> {"answer": str, ...}   (a plain str is also accepted)
+Generator = Callable[..., Any]
+
+INSUFFICIENT_EVIDENCE_ANSWER = (
+    "I could not find enough evidence in the ResearchPilot corpus to answer this reliably. "
+    "The closest passages found are listed as evidence; please rephrase the question or narrow it."
+)
 
 NODE_RETRIEVE = "retrieve"
 NODE_EVALUATE = "evaluate_retrieval"
 NODE_REWRITE = "rewrite_query"
 NODE_FINALIZE = "finalize_retrieval"
+NODE_GENERATE = "generate"
 
 GRADE_SUFFICIENT, GRADE_PARTIAL, GRADE_INSUFFICIENT = "sufficient", "partial", "insufficient"
 
@@ -60,9 +79,18 @@ class RetrievalState(TypedDict, total=False):
     attempts: Annotated[list[list[dict]], operator.add]
     # output
     retrieved_passages: list[dict]                  # RetrievedPassage.to_dict() items
-    retrieval_grade: str
+    retrieval_grade: str                            # grade of the latest attempt
+    grade_history: Annotated[list[str], operator.add]
     retrieval_score: float
     retrieval_feedback: str
+    evidence_status: str                            # best grade over all attempts
+    insufficient_evidence: bool
+    evidence_context: str                           # numbered, cited passages for the LLM prompt
+    # generation (Member 3)
+    answer: str
+    generation: dict
+    # observability
+    timings: Annotated[list[dict], operator.add]    # [{"node": ..., "ms": ...}]
     errors: Annotated[list[str], operator.add]
 
 
@@ -154,21 +182,55 @@ def rrf_fuse(attempts: Sequence[Sequence[dict]], top_k: int, k: int = 60) -> lis
     return [{**best[c], "rank": r, "fusion_score": round(fused[c], 6)} for r, c in enumerate(ranked, 1)]
 
 
+_GRADE_RANK = {GRADE_INSUFFICIENT: 0, GRADE_PARTIAL: 1, GRADE_SUFFICIENT: 2}
+
+
+def best_grade(grades: Sequence[str]) -> str:
+    return max(grades, key=lambda g: _GRADE_RANK.get(g, -1)) if grades else GRADE_INSUFFICIENT
+
+
+def format_evidence(passages: Sequence[dict], max_chars: int = 1_500) -> str:
+    """Numbered evidence block for the generator prompt. [n] matches passage rank."""
+    blocks = []
+    for p in passages:
+        text = " ".join(str(p.get("text", "")).split())
+        if len(text) > max_chars:
+            text = text[:max_chars].rstrip() + " …"
+        cite = p.get("citation") or f"{p.get('title', '')} [{p.get('paper_id', '')}]"
+        blocks.append(f"[{p.get('rank')}] {cite}\n{text}")
+    return "\n\n".join(blocks)
+
+
+def timed(name: str, fn: Callable[[RetrievalState], dict]) -> Callable[[RetrievalState], dict]:
+    """Wrap a node so it reports its wall-clock time in state['timings']."""
+    def wrapper(state: RetrievalState) -> dict:
+        t0 = time.perf_counter()
+        out = dict(fn(state) or {})
+        out["timings"] = [{"node": name, "ms": round((time.perf_counter() - t0) * 1000, 2)}]
+        return out
+    wrapper.__name__ = name
+    return wrapper
+
+
 # --------------------------------------------------------------------------- nodes
 class RetrievalNodes:
     """Node functions bound to a retriever. Each node reads/writes only RetrievalState keys."""
 
     def __init__(self, retriever, transformer: QueryTransformer | None = None,
-                 grader: GraderConfig | None = None, default_top_k: int = 5, max_retries: int = 2):
+                 grader: GraderConfig | None = None, default_top_k: int = 5, max_retries: int = 2,
+                 retry_on_partial: bool = False):
         self.retriever = retriever
         self.transformer = transformer
         self.grader = grader or GraderConfig()
         self.default_top_k = default_top_k
         self.max_retries = max_retries
+        self.retry_on_partial = retry_on_partial
 
     @classmethod
     def from_config(cls, retriever, cfg: RetrievalConfig, transformer: QueryTransformer | None = None):
-        return cls(retriever, transformer, GraderConfig.from_config(cfg), cfg.default_top_k, cfg.max_retries)
+        transformer = transformer or load_callable(cfg.query_transformer)
+        return cls(retriever, transformer, GraderConfig.from_config(cfg), cfg.default_top_k, cfg.max_retries,
+                   cfg.retry_on_partial)
 
     def _max_retries(self, state: RetrievalState) -> int:
         return state.get("max_retries", self.max_retries)
@@ -183,7 +245,8 @@ class RetrievalNodes:
 
     def evaluate(self, state: RetrievalState) -> dict[str, Any]:
         grade, top1, feedback = grade_passages(state["question"], state.get("retrieved_passages", []), self.grader)
-        return {"retrieval_grade": grade, "retrieval_score": top1, "retrieval_feedback": feedback}
+        return {"retrieval_grade": grade, "retrieval_score": top1, "retrieval_feedback": feedback,
+                "grade_history": [grade]}
 
     def rewrite(self, state: RetrievalState) -> dict[str, Any]:
         question = state["question"]
@@ -208,16 +271,47 @@ class RetrievalNodes:
 
     def finalize(self, state: RetrievalState) -> dict[str, Any]:
         attempts = state.get("attempts", [])
-        if len(attempts) <= 1:
-            return {}
-        return {"retrieved_passages": rrf_fuse(attempts, state.get("top_k") or self.default_top_k)}
+        passages = (rrf_fuse(attempts, state.get("top_k") or self.default_top_k) if len(attempts) > 1
+                    else state.get("retrieved_passages", []))
+        status = best_grade(state.get("grade_history") or [state.get("retrieval_grade", GRADE_INSUFFICIENT)])
+        return {
+            "retrieved_passages": passages,
+            "evidence_status": status,
+            "insufficient_evidence": status == GRADE_INSUFFICIENT or not passages,
+            "evidence_context": format_evidence(passages),
+        }
 
     def route(self, state: RetrievalState) -> str:
-        if state.get("retrieval_grade") == GRADE_SUFFICIENT:
+        """Conditional rewriting: retry only when evidence is insufficient (or partial, if enabled)."""
+        grade = state.get("retrieval_grade")
+        if grade == GRADE_SUFFICIENT or (grade == GRADE_PARTIAL and not self.retry_on_partial):
             return NODE_FINALIZE
         if state.get("retry_count", 0) >= self._max_retries(state):
             return NODE_FINALIZE
         return NODE_REWRITE
+
+
+def make_generate_node(generator: Generator | None, insufficient_policy: str = "abstain"):
+    """Node that hands the evidence to Member 3's generator (or abstains on insufficient evidence)."""
+    if insufficient_policy not in {"abstain", "generate"}:
+        raise ValueError("insufficient_policy must be 'abstain' or 'generate'")
+
+    def generate(state: RetrievalState) -> dict[str, Any]:
+        insufficient = bool(state.get("insufficient_evidence"))
+        if insufficient and insufficient_policy == "abstain":
+            return {"answer": INSUFFICIENT_EVIDENCE_ANSWER, "generation": {"abstained": True}}
+        if generator is None:
+            return {"generation": {"skipped": "no generator configured"}}
+        try:
+            out = generator(question=state["question"], evidence=state.get("retrieved_passages", []),
+                            evidence_context=state.get("evidence_context", ""), insufficient_evidence=insufficient)
+        except Exception as exc:  # noqa: BLE001 - surface, don't crash the graph
+            log.exception("generator failed")
+            return {"answer": "", "generation": {"error": str(exc)}, "errors": [f"generator failed: {exc}"]}
+        out = {"answer": out} if isinstance(out, str) else dict(out or {})
+        return {"answer": str(out.get("answer", "")), "generation": out}
+
+    return generate
 
 
 # --------------------------------------------------------------------------- graph builders
@@ -229,10 +323,10 @@ def add_retrieval_nodes(builder, nodes: RetrievalNodes, next_node: str | None = 
     """
     from langgraph.graph import END
 
-    builder.add_node(NODE_RETRIEVE, nodes.retrieve)
-    builder.add_node(NODE_EVALUATE, nodes.evaluate)
-    builder.add_node(NODE_REWRITE, nodes.rewrite)
-    builder.add_node(NODE_FINALIZE, nodes.finalize)
+    builder.add_node(NODE_RETRIEVE, timed(NODE_RETRIEVE, nodes.retrieve))
+    builder.add_node(NODE_EVALUATE, timed(NODE_EVALUATE, nodes.evaluate))
+    builder.add_node(NODE_REWRITE, timed(NODE_REWRITE, nodes.rewrite))
+    builder.add_node(NODE_FINALIZE, timed(NODE_FINALIZE, nodes.finalize))
     builder.add_edge(NODE_RETRIEVE, NODE_EVALUATE)
     builder.add_conditional_edges(NODE_EVALUATE, nodes.route, {NODE_REWRITE: NODE_REWRITE, NODE_FINALIZE: NODE_FINALIZE})
     builder.add_edge(NODE_REWRITE, NODE_RETRIEVE)
@@ -250,6 +344,33 @@ def build_retrieval_graph(retriever, transformer: QueryTransformer | None = None
     builder = StateGraph(RetrievalState)
     builder.add_edge(START, add_retrieval_nodes(builder, nodes))
     return builder.compile()
+
+
+def build_agentic_pipeline(retriever, cfg: RetrievalConfig | None = None,
+                           transformer: QueryTransformer | None = None, generator: Generator | None = None,
+                           insufficient_policy: str | None = None):
+    """Full Member 2 workflow: retrieval feedback/retry loop -> evidence handoff -> Member 3 generator.
+
+    transformer / generator default to the import paths in cfg (RP_QUERY_TRANSFORMER / RP_GENERATOR).
+    """
+    from langgraph.graph import END, START, StateGraph
+
+    cfg = cfg or RetrievalConfig()
+    nodes = RetrievalNodes.from_config(retriever, cfg, transformer)
+    generator = generator or load_callable(cfg.generator)
+    builder = StateGraph(RetrievalState)
+    builder.add_edge(START, add_retrieval_nodes(builder, nodes, next_node=NODE_GENERATE))
+    builder.add_node(NODE_GENERATE, timed(NODE_GENERATE,
+                                          make_generate_node(generator, insufficient_policy or cfg.insufficient_policy)))
+    builder.add_edge(NODE_GENERATE, END)
+    return builder.compile()
+
+
+def summarize_timings(state: RetrievalState) -> dict[str, float]:
+    per_node: dict[str, float] = defaultdict(float)
+    for t in state.get("timings", []):
+        per_node[t["node"]] += t["ms"]
+    return {"total_ms": round(sum(per_node.values()), 2), **{k: round(v, 2) for k, v in per_node.items()}}
 
 
 def initial_state(question: str, top_k: int | None = None, domain: str | None = None,
@@ -289,3 +410,18 @@ class GraphRetriever:
 
     def search_batch(self, queries: Sequence[str], top_k: int | None = None, **kw: Any) -> list[list[RetrievedPassage]]:
         return [self.search(q, top_k, **kw) for q in queries]
+
+
+# --------------------------------------------------------------------------- placeholder generator
+def extractive_generator(question: str, evidence: Sequence[dict], evidence_context: str = "",
+                         insufficient_evidence: bool = False, max_passages: int = 3) -> dict:
+    """Placeholder for Member 3's LLM: returns the top passages verbatim with citations.
+
+    Lets the full pipeline run end-to-end (and be demoed/tested) before the real generator exists.
+    Select it with RP_GENERATOR=researchpilot.retrieval.graph:extractive_generator
+    """
+    top = list(evidence)[:max_passages]
+    lines = [f"[{p['rank']}] " + " ".join(str(p.get("text", "")).split())[:400] for p in top]
+    prefix = "(low-confidence evidence) " if insufficient_evidence else ""
+    return {"answer": prefix + "\n".join(lines),
+            "citations": [{"ref": p["rank"], "citation": p.get("citation"), "chunk_id": p["chunk_id"]} for p in top]}
