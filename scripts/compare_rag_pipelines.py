@@ -33,10 +33,14 @@ def main():
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--questions",
+        default="eval/baseline_questions.json",
+    )
     args = parser.parse_args()
 
     data = json.loads(
-        Path("eval/baseline_questions.json").read_text()
+        Path(args.questions).read_text()
     )
 
     questions = data["questions"]
@@ -237,6 +241,7 @@ def main():
     summary = {
         "model": "Qwen/Qwen2.5-3B-Instruct",
         "top_k": 5,
+        "questions_file": args.questions,
         "n_questions": len(questions),
         "n_records": len(records),
         "n_errors": sum(

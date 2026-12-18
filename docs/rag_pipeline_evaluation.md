@@ -508,3 +508,46 @@ value of verification and iterative correction in
 research-oriented RAG systems, while highlighting
 the need for larger evaluation datasets, harder retrieval
 questions, and independent human expert assessment.
+## 15. Extended Hard-Query Evaluation
+
+An additional evaluation was conducted using 29 harder
+research questions, including abbreviated, vague, and
+keyword-based queries.
+
+Across the three configurations, 87 pipeline outputs
+were generated without execution errors.
+
+| Metric | Traditional | Agentic | Verified |
+|---|---:|---:|---:|
+| Questions processed | 29 | 29 | 29 |
+| Questions answered | 23 | 23 | 23 |
+| Abstentions | 6 | 6 | 6 |
+| Citation coverage (%) | 91.30 | 91.30 | 100.00 |
+| Faithfulness (/2) | 2.000 | 2.000 | 1.957 |
+| Citation correctness (/2) | 1.870 | 1.870 | 1.957 |
+| Completeness (/2) | 1.870 | 1.870 | 1.826 |
+| Relevance (/2) | 2.000 | 2.000 | 1.957 |
+| Mean latency (s) | 7.937 | 7.783 | 15.562 |
+| Answer revisions | 0 | 0 | 14 |
+| Execution errors | 0 | 0 | 0 |
+
+Citation coverage and quality scores were calculated
+over the answered questions.
+
+The agentic retrieval pipeline performed one retrieval
+retry on the question "does RAG stop hallucinations".
+
+The refined query incorporated retrieval-augmented
+generation, factual grounding, and context faithfulness
+as additional search terms.
+
+The verified pipeline performed 14 automated answer
+revisions and achieved complete citation coverage
+among its answered questions.
+
+However, verification did not improve every measured
+quality dimension and introduced additional latency.
+
+Across the standard and hard-query experiments, a
+total of 41 questions and 123 pipeline outputs were
+evaluated.
