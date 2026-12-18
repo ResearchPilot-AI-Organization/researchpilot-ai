@@ -19,4 +19,4 @@ jobs:
       # Tests use the offline hashing embedder, so torch/sentence-transformers aren't needed here.
       - run: pip install -r requirements.txt "chromadb>=0.5.0" langgraph numpy pandas pyarrow pytest
       # tests/peft: data/contract tests run here; tiny-model training tests skip without torch/peft
-      - run: pytest tests/retrieval tests/peft tests/workspace tests/test_baseline.py tests/test_query_transform.py tests/test_query_retrieval_integration.py -q
+      - run: pytest tests/retrieval tests/peft tests/workspace tests/orchestration tests/test_baseline.py tests/test_query_transform.py tests/test_query_retrieval_integration.py -q
