@@ -6,7 +6,8 @@ Owner: **Member 2** (fine-tuning) · Dataset: **Member 1** · Adapter integratio
 
 ```
 src/researchpilot/peft/
-  data.py    dataset contract, validation (incl. eval-set leakage check), prompt formatting, synthetic sample
+  build_dataset.py  builds the training set from the corpus (teacher LLM + retriever + cleaning/filtering)
+  data.py    dataset contract, validation (incl. eval-set leakage check), grouped split, handover, prompt formatting
   train.py   QLoRA / LoRA training (loss on the answer only), saves the adapter + training_meta.json
   infer.py   attach_adapter() for model_factory; command-line smoke test with retrieval + citations
 notebooks/peft_qlora_colab.ipynb   end-to-end training on a free Colab T4
@@ -45,9 +46,35 @@ Check a file:
 python -m researchpilot.peft.data validate data/peft/train.jsonl
 ```
 
+### Building the dataset
+
+```bat
+set PYTHONPATH=src
+python -m researchpilot.peft.build_dataset --n 600 --out data/peft/dataset.jsonl
+python -m researchpilot.peft.data split data/peft/dataset.jsonl --out-dir data/peft
+```
+The first command builds the examples. It's resumable, and takes about 2 hours on a GPU with local Qwen. The second validates them, splits them, and writes the handover files.
+
+How each example is made:
+1. A passage is sampled. Sampling is balanced across papers and skips reference lists and passages used in the evaluation labels.
+2. The **teacher** LLM writes a question about the passage. The question is rejected if it overlaps a gold or hard evaluation question.
+3. **Your retriever** fetches the real top-5 evidence for the question. If retrieval missed the source passage, it is inserted, so every answerable example really is answerable.
+4. The teacher answers using **Member 3's QA prompt**. The answer is cleaned of the defects seen in the Qwen run: leading `[1][2]`, copied passage headers, repeated sentences and truncated endings. It is kept only if every marker is valid, it cites the source passage, and it is 15–300 words long.
+5. About 20% of examples are **abstentions**: evidence from other papers, answered with `INSUFFICIENT_EVIDENCE:`.
+
+The teacher defaults to `RP_LLM_PROVIDER`/`RP_LLM_MODEL` (local Qwen2.5-3B). `--provider anthropic` gives a stronger teacher, with better targets, if the team has an API key. With Qwen-3B as the teacher, the filtering step is what keeps the targets clean.
+
+The **split** puts all examples from one paper on the same side (no paper appears in both train and val) and is stratified by domain. It checks each file against the contract, cross-split paper overlap, near-duplicate questions and evaluation leakage. It writes `train.jsonl`, `val.jsonl`, `handover_manifest.json` (SHA-256 per file) and `HANDOVER.md`.
+
+**Handover:** send the four files. The receiver runs:
+```bat
+python -m researchpilot.peft.data verify-handover data/peft
+python -m researchpilot.peft.train --data data/peft/train.jsonl --val data/peft/val.jsonl
+```
+
 ## 2. Training (Member 2)
 
-**Colab (recommended):** open `notebooks/peft_qlora_colab.ipynb`, choose a T4 GPU, upload `train.jsonl`, and run all cells.
+**Colab (recommended):** open `notebooks/peft_qlora_colab.ipynb`, choose a T4 GPU, upload `train.jsonl`, `val.jsonl` and `handover_manifest.json`, and run all cells.
 
 **Local NVIDIA GPU (8 GB+), Windows or Linux:**
 ```bat
@@ -66,7 +93,7 @@ The first command only checks tokenization; the second trains.
 | epochs / effective batch | 2 / 8 (1 × 8 gradient accumulation) | Use `--epochs 3` for fewer than 500 examples |
 | max_len | 2048 tokens | Longer examples are skipped and counted in `training_meta.json` |
 | loss | answer tokens only | The prompt is masked with -100 |
-| held-out split | 10% (seed 42) | `eval_loss` is reported per epoch |
+| held-out split | `--val val.jsonl` (paper-grouped split); otherwise 10% random (seed 42) | `eval_loss` is reported per epoch |
 
 To test the pipeline before Member 1's data exists (synthetic, **not** for the final adapter):
 ```bat

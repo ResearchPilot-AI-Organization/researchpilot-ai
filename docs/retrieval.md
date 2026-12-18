@@ -143,12 +143,33 @@ def generate(question: str, evidence: list[dict], evidence_context: str,
 
 The report evaluates **single-shot**, the **agentic loop with the configured rewriter**, and, while `query_transformer` is unset but Member 1's module `researchpilot.graph.query_transform` is importable, **the agentic loop with Member 1's transformation**. That puts the two rewriters side by side on the gold and hard sets.
 
+## Before committing
+
+```bat
+python scripts/check_workspace.py
+```
+This flags committing on `main`, being behind `origin/main`, teammates' files you've changed (including line-ending-only changes), and data, model, large or stray files. It exits with code 1 when something must be fixed.
+
 ## Sharing the index
 
 ```bat
 python scripts/export_index.py
 ```
 This writes `researchpilot_index.zip`, containing only the final collection plus the config and a README. Teammates unzip it into the repo root. Alternatively, they can rebuild with `python -m researchpilot.retrieval index`, which takes about 2 minutes.
+
+## Full evaluation (one command)
+
+```bat
+python scripts/run_full_evaluation.py              # retrieval + Qwen generation (~30-60 min on a GPU)
+python scripts/run_full_evaluation.py --skip-llm   # retrieval only (~3 min)
+python scripts/run_full_evaluation.py --verify-only
+```
+This runs, in order:
+1. The retrieval report with the configured loop, comparing single-shot, Member 1's transformation and the rule-based rewrite.
+2. The same report with `retry_on_partial=true`.
+3. Traditional vs agentic generation on **the same question file** for both pipelines (baseline questions, then hard questions), plus an extra agentic run with `retry_on_partial` if step 2 showed a gain.
+
+It then verifies the outputs: the same question IDs on both sides, every question answered, no errors, unchanged question files, and complete reports. Finally it writes `eval/results/EVALUATION_SUMMARY.md` and `evaluation_manifest.json`.
 
 ## Evaluation report
 

@@ -25,6 +25,8 @@ exactly as at inference time, so fine-tuning optimizes the answers the pipeline 
 
 CLI
     python -m researchpilot.peft.data validate data/peft/train.jsonl
+    python -m researchpilot.peft.data split data/peft/dataset.jsonl --out-dir data/peft     # + HANDOVER manifest
+    python -m researchpilot.peft.data verify-handover data/peft                             # receiver side
     python -m researchpilot.peft.data sample --out data/peft/sample.jsonl     # synthetic, pipeline smoke test only
 """
 
@@ -216,6 +218,119 @@ def split(rows: Sequence[dict[str, Any]], eval_ratio: float = 0.1, seed: int = 4
     return rows[n_eval:], rows[:n_eval]
 
 
+# --------------------------------------------------------------------------- grouped split + handover
+def _group(row: dict[str, Any]) -> str:
+    """Examples from the same paper stay in the same split (no paper is seen in both)."""
+    if row.get("seed_paper_id"):
+        return str(row["seed_paper_id"])
+    ev = row.get("evidence") or []
+    return str(ev[0].get("paper_id")) if ev else str(row.get("id"))
+
+
+def split_grouped(rows: Sequence[dict[str, Any]], eval_ratio: float = 0.1, seed: int = 42):
+    """Paper-grouped, domain-stratified train/eval split."""
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        groups[_group(r)].append(r)
+    by_domain: dict[str, list[str]] = defaultdict(list)
+    for g, items in groups.items():
+        by_domain[str(items[0].get("domain"))].append(g)
+    rng = random.Random(seed)
+    train, val = [], []
+    for domain in sorted(by_domain):
+        gs = sorted(by_domain[domain])
+        rng.shuffle(gs)
+        target = round(sum(len(groups[g]) for g in gs) * eval_ratio)
+        taken = 0
+        for g in gs:
+            if taken < target:
+                val.extend(groups[g])
+                taken += len(groups[g])
+            else:
+                train.extend(groups[g])
+    return train, val
+
+
+def check_split(train: Sequence[dict], val: Sequence[dict], eval_questions: Sequence[str] = (),
+                dup_threshold: float = 0.8) -> DataReport:
+    rep = DataReport(n=len(train) + len(val))
+    for name, part in (("train", train), ("val", val)):
+        sub = validate(part, eval_questions)
+        rep.errors += [f"{name}: {e}" for e in sub.errors]
+        rep.warnings += [f"{name}: {w}" for w in sub.warnings]
+        rep.stats[name] = {"n": len(part), **sub.stats,
+                           "domains": dict(Counter(str(r.get("domain")) for r in part)),
+                           "papers": len({_group(r) for r in part})}
+    shared = {_group(r) for r in train} & {_group(r) for r in val}
+    if shared:
+        rep.errors.append(f"{len(shared)} papers appear in both train and val, e.g. {sorted(shared)[:3]}")
+    ids = Counter(str(r.get("id")) for r in list(train) + list(val))
+    if any(c > 1 for c in ids.values()):
+        rep.errors.append("duplicate ids across train/val")
+    tq = [r.get("question", "") for r in train if r.get("question")]
+    near = sum(1 for r in val if r.get("question") and tq and max(_jaccard(r["question"], t) for t in tq) >= dup_threshold)
+    if near:
+        rep.errors.append(f"{near} val questions are near-duplicates of train questions")
+    if not val:
+        rep.warnings.append("empty val split")
+    return rep
+
+
+def file_sha256(path: str | Path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def write_handover(out_dir: str | Path, train: Sequence[dict], val: Sequence[dict], report: DataReport,
+                   source: str | Path | None = None) -> Path:
+    out = Path(out_dir)
+    tr, va = write_jsonl(train, out / "train.jsonl"), write_jsonl(val, out / "val.jsonl")
+    teachers = sorted({str(r.get("teacher")) for r in list(train) + list(val) if r.get("teacher")})
+    manifest = {"created": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
+                "source": Path(source).as_posix() if source else None,
+                "files": {"train.jsonl": {"examples": len(train), "sha256": file_sha256(tr)},
+                          "val.jsonl": {"examples": len(val), "sha256": file_sha256(va)}},
+                "split": "paper-grouped, domain-stratified", "teachers": teachers,
+                "validation": {"ok": report.ok, "errors": report.errors, "warnings": report.warnings[:20]},
+                "stats": report.stats}
+    (out / "handover_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    lines = ["# PEFT dataset handover", "",
+             f"Validation: **{'PASSED' if report.ok else 'FAILED'}** · split: paper-grouped, domain-stratified "
+             f"· teacher(s): {', '.join(teachers) or 'n/a'}", "",
+             "| File | Examples | Papers | Abstention share | Domains | SHA-256 |", "|---|---|---|---|---|---|"]
+    for name in ("train", "val"):
+        st = report.stats.get(name, {})
+        f = manifest["files"][f"{name}.jsonl"]
+        lines.append(f"| {name}.jsonl | {f['examples']} | {st.get('papers')} | {st.get('insufficient_share')} | "
+                     f"{st.get('domains')} | `{f['sha256'][:16]}…` |")
+    lines += ["", "Receiver check:", "```bat", f"python -m researchpilot.peft.data verify-handover {out.as_posix()}", "```",
+              "Train:", "```bat",
+              f"python -m researchpilot.peft.train --data {(out / 'train.jsonl').as_posix()} --val {(out / 'val.jsonl').as_posix()}",
+              "```"]
+    if report.errors:
+        lines += ["", "Errors:"] + [f"- {e}" for e in report.errors[:20]]
+    (out / "HANDOVER.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return out / "handover_manifest.json"
+
+
+def verify_handover(out_dir: str | Path, eval_questions: Sequence[str] = ()) -> DataReport:
+    out = Path(out_dir)
+    manifest = json.loads((out / "handover_manifest.json").read_text(encoding="utf-8"))
+    rep = DataReport()
+    for name, info in manifest["files"].items():
+        path = out / name
+        if not path.exists():
+            rep.errors.append(f"{name} missing")
+        elif file_sha256(path) != info["sha256"]:
+            rep.errors.append(f"{name} changed since handover (sha256 mismatch)")
+    if not rep.errors:
+        sub = check_split(load_jsonl(out / "train.jsonl"), load_jsonl(out / "val.jsonl"), eval_questions)
+        rep.errors += sub.errors
+        rep.warnings += sub.warnings
+        rep.stats = sub.stats
+        rep.n = sub.n
+    return rep
+
+
 # --------------------------------------------------------------------------- synthetic sample
 _SENT = re.compile(r"(?<=[.!?])\s+")
 
@@ -272,6 +387,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     v = sub.add_parser("validate", help="check a training file against the dataset contract")
     v.add_argument("path")
     v.add_argument("--eval-sets", nargs="*", default=["eval/gold_queries.jsonl", "eval/hard_queries.jsonl"])
+    sp = sub.add_parser("split", help="paper-grouped train/val split + validation + handover manifest")
+    sp.add_argument("path")
+    sp.add_argument("--out-dir", default="data/peft")
+    sp.add_argument("--eval-ratio", type=float, default=0.1)
+    sp.add_argument("--seed", type=int, default=42)
+    sp.add_argument("--eval-sets", nargs="*", default=["eval/gold_queries.jsonl", "eval/hard_queries.jsonl"])
+    vh = sub.add_parser("verify-handover", help="receiver side: hashes + split checks")
+    vh.add_argument("out_dir")
+    vh.add_argument("--eval-sets", nargs="*", default=["eval/gold_queries.jsonl", "eval/hard_queries.jsonl"])
     s = sub.add_parser("sample", help="write a synthetic smoke-test dataset from the corpus")
     s.add_argument("--out", default="data/peft/sample.jsonl")
     s.add_argument("--n", type=int, default=40)
@@ -280,6 +404,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.cmd == "validate":
         rows = load_jsonl(args.path)
         rep = validate(rows, load_eval_questions(args.eval_sets))
+        print(rep.summary())
+        return 0 if rep.ok else 1
+    if args.cmd == "split":
+        rows = load_jsonl(args.path)
+        train, val = split_grouped(rows, args.eval_ratio, args.seed)
+        rep = check_split(train, val, load_eval_questions(args.eval_sets))
+        manifest = write_handover(args.out_dir, train, val, rep, source=args.path)
+        print(rep.summary())
+        print(f"\nwrote train.jsonl ({len(train)}), val.jsonl ({len(val)}), {manifest.name} and HANDOVER.md "
+              f"to {Path(args.out_dir).as_posix()}")
+        return 0 if rep.ok else 1
+    if args.cmd == "verify-handover":
+        rep = verify_handover(args.out_dir, load_eval_questions(args.eval_sets))
         print(rep.summary())
         return 0 if rep.ok else 1
 

@@ -1,0 +1,218 @@
+{
+  "stamp": "20261218T204832Z",
+  "config": {
+    "chunks_path": "data/processed/retrieval_chunks.json",
+    "field_map": {},
+    "expected_chunks": 15495,
+    "expected_papers": 162,
+    "expected_domains": [
+      "LLM",
+      "RAG",
+      "Agentic AI"
+    ],
+    "strict": true,
+    "require_pages": true,
+    "embedding_model": "BAAI/bge-small-en-v1.5",
+    "device": null,
+    "embed_batch_size": 64,
+    "normalize_embeddings": true,
+    "embed_with_title": false,
+    "max_seq_length": null,
+    "query_prefix": null,
+    "document_prefix": null,
+    "persist_dir": "data/vector_store/chroma",
+    "collection_name": "exp_bge-small-en-v1-5__notitle",
+    "upsert_batch_size": 1000,
+    "default_top_k": 5,
+    "max_top_k": 100,
+    "max_retries": 2,
+    "sufficient_score": 0.8,
+    "partial_score": 0.7,
+    "min_term_coverage": 0.5,
+    "retry_on_partial": false,
+    "insufficient_policy": "abstain",
+    "query_transformer": "researchpilot.graph.query_transform:transform_query",
+    "generator": null
+  },
+  "retry_on_partial": [
+    false,
+    "hard Recall@5 0.173->0.179, MRR 0.366->0.361; gold Recall@5 0.520->0.535, MRR 0.726->0.714"
+  ],
+  "generation": [
+    {
+      "set": "baseline",
+      "variant": "agentic",
+      "questions_file": "eval/baseline_questions.json",
+      "questions_sha": "992f768a753c4451",
+      "n": 12,
+      "baseline_dir": "eval/results/baseline_rag/20261218T204832Z_baseline",
+      "agentic_dir": "eval/results/agentic_rag/20261218T204832Z_baseline_agentic",
+      "baseline": {
+        "run_id": "20261218T204832Z_baseline",
+        "pipeline": "traditional_rag",
+        "model": "Qwen/Qwen2.5-3B-Instruct",
+        "top_k": 5,
+        "n_questions": 12,
+        "n_answered": 12,
+        "n_errors": 0,
+        "grounded_rate": 0.917,
+        "insufficient_evidence_rate": 0.0,
+        "mean_citations": 1.92,
+        "mean_distinct_papers_cited": 1,
+        "invalid_citation_markers": 0,
+        "uncited_answers": [
+          "agent-01"
+        ],
+        "mean_latency_s": 11.68
+      },
+      "agentic": {
+        "run_id": "20261218T204832Z_baseline_agentic",
+        "pipeline": "agentic_rag",
+        "model": "Qwen/Qwen2.5-3B-Instruct",
+        "top_k": 5,
+        "max_retries": 2,
+        "insufficient_policy": "abstain",
+        "retry_on_partial": false,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "n_questions": 12,
+        "n_answered": 12,
+        "n_errors": 0,
+        "grounded_rate": 0.917,
+        "insufficient_evidence_rate": 0.0,
+        "mean_citations": 1.92,
+        "mean_distinct_papers_cited": 1,
+        "invalid_citation_markers": 0,
+        "uncited_answers": [
+          "agent-01"
+        ],
+        "mean_latency_s": 12.3,
+        "mean_retries": 0,
+        "retry_distribution": {
+          "0": 12
+        },
+        "evidence_status": {
+          "sufficient": 10,
+          "partial": 2
+        },
+        "retrieval_insufficient_rate": 0.0,
+        "mean_retrieval_ms": 20.5
+      }
+    },
+    {
+      "set": "hard",
+      "variant": "agentic",
+      "questions_file": "eval/hard_questions.json",
+      "questions_sha": "b2b3610d8c659b80",
+      "n": 29,
+      "baseline_dir": "eval/results/baseline_rag/20261218T204832Z_hard",
+      "agentic_dir": "eval/results/agentic_rag/20261218T204832Z_hard_agentic",
+      "baseline": {
+        "run_id": "20261218T204832Z_hard",
+        "pipeline": "traditional_rag",
+        "model": "Qwen/Qwen2.5-3B-Instruct",
+        "top_k": 5,
+        "n_questions": 29,
+        "n_answered": 29,
+        "n_errors": 0,
+        "grounded_rate": 0.828,
+        "insufficient_evidence_rate": 0.172,
+        "mean_citations": 2.38,
+        "mean_distinct_papers_cited": 1.79,
+        "invalid_citation_markers": 0,
+        "uncited_answers": [],
+        "mean_latency_s": 12.33
+      },
+      "agentic": {
+        "run_id": "20261218T204832Z_hard_agentic",
+        "pipeline": "agentic_rag",
+        "model": "Qwen/Qwen2.5-3B-Instruct",
+        "top_k": 5,
+        "max_retries": 2,
+        "insufficient_policy": "abstain",
+        "retry_on_partial": false,
+        "embedding_model": "BAAI/bge-small-en-v1.5",
+        "n_questions": 29,
+        "n_answered": 29,
+        "n_errors": 0,
+        "grounded_rate": 0.828,
+        "insufficient_evidence_rate": 0.172,
+        "mean_citations": 2.28,
+        "mean_distinct_papers_cited": 1.69,
+        "invalid_citation_markers": 0,
+        "uncited_answers": [],
+        "mean_latency_s": 12.24,
+        "mean_retries": 0.034,
+        "retry_distribution": {
+          "0": 28,
+          "1": 1
+        },
+        "evidence_status": {
+          "partial": 18,
+          "sufficient": 11
+        },
+        "retrieval_insufficient_rate": 0.0,
+        "mean_retrieval_ms": 33.1
+      }
+    }
+  ],
+  "llm": "Qwen/Qwen2.5-3B-Instruct",
+  "checks": [
+    {
+      "ok": true,
+      "check": "retrieval report headline uses the labelled gold set"
+    },
+    {
+      "ok": true,
+      "check": "retrieval report includes the hard set"
+    },
+    {
+      "ok": true,
+      "check": "every eval set compares single-shot with the agentic loop"
+    },
+    {
+      "ok": true,
+      "check": "retry_on_partial report exists"
+    },
+    {
+      "ok": true,
+      "check": "baseline/agentic: traditional and agentic answered the same question ids (12)"
+    },
+    {
+      "ok": true,
+      "check": "baseline/agentic: all 12 questions answered"
+    },
+    {
+      "ok": true,
+      "check": "baseline/agentic: no errors"
+    },
+    {
+      "ok": true,
+      "check": "baseline/agentic: question file unchanged since the run"
+    },
+    {
+      "ok": true,
+      "check": "baseline/agentic: comparison.md has a row for every question"
+    },
+    {
+      "ok": true,
+      "check": "hard/agentic: traditional and agentic answered the same question ids (29)"
+    },
+    {
+      "ok": true,
+      "check": "hard/agentic: all 29 questions answered"
+    },
+    {
+      "ok": true,
+      "check": "hard/agentic: no errors"
+    },
+    {
+      "ok": true,
+      "check": "hard/agentic: question file unchanged since the run"
+    },
+    {
+      "ok": true,
+      "check": "hard/agentic: comparison.md has a row for every question"
+    }
+  ],
+  "minutes": 17.8
+}

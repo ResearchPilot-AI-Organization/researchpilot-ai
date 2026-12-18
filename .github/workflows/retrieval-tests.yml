@@ -3,10 +3,10 @@ name: retrieval-tests
 on:
   pull_request:
     paths: ["src/researchpilot/retrieval/**", "src/researchpilot/intelligence/**", "src/researchpilot/contracts.py",
-            "src/researchpilot/peft/**", "scripts/**", "tests/retrieval/**", "tests/peft/**",
+            "src/researchpilot/peft/**", "src/researchpilot/graph/**", "scripts/**", "tests/**",
             "tests/test_baseline.py", "requirements*.txt"]
   push:
-    branches: [feature/member2-final]
+    branches: ["feature/member2-*"]
 
 jobs:
   test:
@@ -19,4 +19,4 @@ jobs:
       # Tests use the offline hashing embedder, so torch/sentence-transformers aren't needed here.
       - run: pip install -r requirements.txt "chromadb>=0.5.0" langgraph numpy pandas pyarrow pytest
       # tests/peft: data/contract tests run here; tiny-model training tests skip without torch/peft
-      - run: pytest tests/retrieval tests/peft tests/test_baseline.py -q
+      - run: pytest tests/retrieval tests/peft tests/workspace tests/test_baseline.py tests/test_query_transform.py tests/test_query_retrieval_integration.py -q

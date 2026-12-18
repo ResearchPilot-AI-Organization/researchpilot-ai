@@ -1,10 +1,10 @@
 # ResearchPilot — Retrieval Evaluation Report
 
-_Generated 2026-12-17T23:41:51 · Member 2 (Retrieval & Agentic Workflow)_
+_Generated 2026-12-18T22:49:02 · Member 2 (Retrieval & Agentic Workflow)_
 
 ## 1. Summary
 
-On the **gold** set (29 queries), single-shot semantic search reaches **Recall@5 = 0.520**, **Precision@5 = 0.538** and **MRR = 0.726** (Hit@5 = 0.966). The agentic retrieval loop (assessment → conditional rewrite → bounded retry) reaches Recall@5 = 0.520, Precision@5 = 0.538 and MRR = 0.726. Median end-to-end latency of the loop is 20.24 ms (p95 23.52 ms).
+On the **gold** set (29 queries), single-shot semantic search reaches **Recall@5 = 0.520**, **Precision@5 = 0.538** and **MRR = 0.726** (Hit@5 = 0.966). The agentic retrieval loop (assessment → conditional rewrite → bounded retry) reaches Recall@5 = 0.520, Precision@5 = 0.538 and MRR = 0.726. Median end-to-end latency of the loop is 17.84 ms (p95 23.61 ms).
 
 On the **hard** set (29 vague or abbreviated rewordings of the gold questions, same relevance labels), single-shot Recall@5 is 0.173; the best method is **single-shot** (Recall@5 = 0.173, MRR = 0.366).
 
@@ -68,12 +68,11 @@ On the hard set the loop rewrote more often: accepted on the first attempt for *
 
 | Measurement | p50 (ms) | p95 (ms) | mean (ms) |
 |---|---|---|---|
-| Semantic search (embed + vector search) | 17.83 | 21.87 | 17.6 |
-| Agentic loop, end to end | 20.24 | 23.52 | 19.69 |
+| Semantic search (embed + vector search) | 16.96 | 22.4 | 16.55 |
+| Agentic loop, end to end | 17.84 | 23.61 | 18.54 |
 
-Batch throughput: 969.8 queries/s.  
-Cold start (model + index load): 25135.7 ms; first query: 30.1 ms.  
-Mean time per node: `retrieve` 18.01 ms, `evaluate_retrieval` 0.05 ms, `finalize_retrieval` 0.07 ms, `rewrite_query` 0.06 ms
+Batch throughput: 819.9 queries/s.  
+Mean time per node: `retrieve` 16.92 ms, `evaluate_retrieval` 0.05 ms, `finalize_retrieval` 0.07 ms, `rewrite_query` 0.06 ms
 
 ## 8. Method and limitations
 
