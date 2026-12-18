@@ -173,7 +173,7 @@ def add_lora(model, cfg: TrainConfig):
 
 # --------------------------------------------------------------------------- training
 def train(cfg: TrainConfig, rows: Sequence[dict[str, Any]], out_dir: str | Path,
-          model=None, tokenizer=None) -> dict[str, Any]:
+          model=None, tokenizer=None, val_rows: Sequence[dict[str, Any]] | None = None) -> dict[str, Any]:
     import torch
     from transformers import Trainer, TrainingArguments
 
@@ -183,7 +183,7 @@ def train(cfg: TrainConfig, rows: Sequence[dict[str, Any]], out_dir: str | Path,
         model, tokenizer = load_base(cfg)
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
 
-    train_rows, eval_rows = split(rows, cfg.eval_ratio, cfg.seed)
+    train_rows, eval_rows = (list(rows), list(val_rows)) if val_rows is not None else split(rows, cfg.eval_ratio, cfg.seed)
     train_ds, skipped_tr, lengths = tokenize_rows(train_rows, tokenizer, cfg.max_len)
     eval_ds, skipped_ev, _ = tokenize_rows(eval_rows, tokenizer, cfg.max_len)
     if not train_ds:
@@ -229,7 +229,9 @@ def train(cfg: TrainConfig, rows: Sequence[dict[str, Any]], out_dir: str | Path,
     model.save_pretrained(out_dir)
     tokenizer.save_pretrained(out_dir)
     meta = {"created": datetime.now().isoformat(timespec="seconds"), "config": asdict(cfg),
-            "dataset": {"n_examples": len(rows), "hash": dataset_hash(rows), "train": len(train_ds),
+            "dataset": {"n_examples": len(rows), "hash": dataset_hash(rows),
+                        "val_source": "file" if val_rows is not None else f"random {cfg.eval_ratio:.0%}",
+                        "val_hash": dataset_hash(val_rows) if val_rows is not None else None, "train": len(train_ds),
                         "eval": len(eval_ds), "skipped_too_long": skipped_tr + skipped_ev,
                         "max_tokens": max(lengths), "mean_tokens": round(sum(lengths) / len(lengths), 1)},
             "metrics": metrics, **params, "versions": _versions()}
@@ -253,6 +255,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     d = TrainConfig()
     ap = argparse.ArgumentParser(prog="python -m researchpilot.peft.train", description="LoRA/QLoRA fine-tuning")
     ap.add_argument("--data", required=True, help="JSONL in the dataset contract (see peft/data.py)")
+    ap.add_argument("--val", default=None, help="held-out JSONL (from 'peft.data split'); default: random 10%% of --data")
     ap.add_argument("--out", default="adapters/qwen2.5-3b-researchpilot")
     ap.add_argument("--base-model", default=d.base_model)
     ap.add_argument("--method", choices=["qlora", "lora"], default=d.method)
@@ -279,7 +282,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                       batch_size=args.batch_size, grad_accum=args.grad_accum, max_len=args.max_len,
                       max_steps=args.max_steps, eval_ratio=args.eval_ratio, seed=args.seed)
     rows = load_jsonl(args.data)
-    rep = validate(rows, load_eval_questions(args.eval_sets))
+    val_rows = load_jsonl(args.val) if args.val else None
+    if val_rows is not None:
+        from .data import check_split
+
+        rep = check_split(rows, val_rows, load_eval_questions(args.eval_sets))
+    else:
+        rep = validate(rows, load_eval_questions(args.eval_sets))
     print(rep.summary())
     if not rep.ok:
         return 1
@@ -291,7 +300,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"tokenized {len(enc)} examples, skipped {skipped} longer than {cfg.max_len} tokens; "
               f"max {max(lengths) if lengths else 0}, mean {sum(lengths) / max(len(lengths), 1):.0f} tokens")
         return 0
-    meta = train(cfg, rows, args.out)
+    meta = train(cfg, rows, args.out, val_rows=val_rows)
     print(json.dumps(meta["metrics"], indent=2))
     return 0
 
