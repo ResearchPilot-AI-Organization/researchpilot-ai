@@ -43,3 +43,15 @@ The original dataset remains preserved under `data/versions/v1.0` for comparativ
 ### Limitations
 
 PDF extraction may imperfectly represent mathematical equations, figures, and complex tables. Paper relevance and redistribution licenses require review. Retrieval effectiveness will be measured during subsequent development phases.
+
+### Documentation
+
+| Topic | File |
+|---|---|
+| Corpus ingestion pipeline and query transformation (Member 1) | `docs/ingestion_and_query.md` |
+| Retrieval, agentic retrieval loop, evaluation (Member 2) | `docs/retrieval.md` |
+| PEFT dataset, LoRA/QLoRA training, adapter handoff | `docs/peft.md` |
+| Shared LangGraph state | `docs/research_state_proposal.md`, `src/researchpilot/contracts.py` |
+| Latest evaluation results | `eval/results/EVALUATION_SUMMARY.md`, `eval/results/RETRIEVAL_REPORT.md` |
+
+Before committing, run `python scripts/check_workspace.py --member <n>` to catch wrong branches, teammates' files and data files.
