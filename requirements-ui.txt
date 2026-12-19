@@ -1,0 +1,5 @@
+# Web interface (Member 3). Install after requirements-retrieval.txt and requirements-generation.txt.
+fastapi>=0.115
+uvicorn>=0.30
+langgraph>=1.0      # node-level event streaming used by the live workflow view
+httpx>=0.27         # tests
