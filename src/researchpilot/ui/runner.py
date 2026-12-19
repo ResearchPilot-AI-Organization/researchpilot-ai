@@ -189,7 +189,7 @@ class Engine:
         adapter = os.getenv("RP_LLM_ADAPTER") or None
         return {"phase": self.phase, "error": self.error, "busy": self._busy.locked(),
                 "model": model_name(self.llm) if self.llm is not None else None,
-                "adapter": os.path.basename(adapter.rstrip("/")) if adapter else None,
+                "adapter": adapter.replace("\\", "/").rstrip("/").split("/")[-1] or None if adapter else None,
                 "limits": self.limits()}
 
     def limits(self) -> dict[str, Any]:

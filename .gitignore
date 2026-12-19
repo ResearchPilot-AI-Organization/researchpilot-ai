@@ -19,5 +19,15 @@ chroma_db/
 
 # Retrieval artifacts
 data/vector_store/
-eval/results/
+# Evaluation runs: scratch output stays local; the folders the report and the
+# Evaluation page read are versioned (see scripts/check_evaluation_artifacts.py).
+eval/results/*
+!eval/results/*.md
+!eval/results/*.json
+!eval/results/*.csv
+!eval/results/retry_on_partial/
+!eval/results/peft/
+!eval/results/peft_comparison/
+!eval/results/pipeline_comparison/
+!eval/results/verification_diagnosis/
 eval/labeling/*.csv

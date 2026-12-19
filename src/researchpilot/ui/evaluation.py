@@ -2,8 +2,9 @@
 
 * Headline numbers are parsed from ``docs/rag_pipeline_evaluation.md``, so the interface and the
   report cannot disagree.
-* Question-by-question answers come from the saved runs in ``eval/results/pipeline_comparison``.
-  Those folders are local (git-ignored); without them only the headline numbers are shown.
+* Question-by-question answers come from the saved runs in ``eval/results/pipeline_comparison``
+  (one complete run per question set, committed so a fresh clone shows them); without them only the
+  headline numbers are shown. ``scripts/check_evaluation_artifacts.py`` reports what is missing.
 * Base versus fine-tuned results appear once ``scripts/compare_peft.py`` has produced a run.
 """
 

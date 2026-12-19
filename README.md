@@ -145,7 +145,17 @@ Base/PEFT evaluation: 12 standard and 29 hard questions per model; 82 outputs an
 | Invalid citation markers | 0 | 0 | 0 | 2 |
 | Mean latency (s) | 8.554 | 8.647 | 8.246 | 8.028 |
 
-The adapter has mixed results. Greater citation coverage is not equivalent to higher scientific faithfulness. High abstention rates require an evidence-aware review. See the separate PEFT evaluation report, and retain the raw result files.
+The adapter has mixed results. Greater citation coverage is not equivalent to higher scientific faithfulness. High abstention rates require an evidence-aware review. See `docs/peft_evaluation_report.md`. An independent repeat of the standard comparison is committed in `eval/results/peft_comparison/20261219T1137292995Z/` (scored with `scripts/score_peft_comparison.py`): grounded answers fell from 91.7% to 75.0% with the adapter, the same 16.7-point drop.
+
+On the 29 hard questions, verification raised citation coverage of answered questions from 91.3% to 100% (14 automated revisions) at about twice the latency; see `docs/rag_pipeline_evaluation.md`, section 15.
+
+**Evaluation page after a fresh clone.** The headline tables come from `docs/rag_pipeline_evaluation.md` and the base-versus-adapter results from `eval/results/peft_comparison/`. Question-by-question answers need the run folders written by `scripts/compare_rag_pipelines.py` (one per question set) to be committed under `eval/results/pipeline_comparison/`. Check what a clone shows with:
+
+```bash
+PYTHONPATH=src python scripts/check_evaluation_artifacts.py --tracked
+```
+
+**Verification diagnosis.** `scripts/diagnose_verification.py` reruns retrieval and the first draft for a set of questions (default: RAG and hallucination questions) and verifies each draft with the previous and the current verifier, recording every raw verifier reply.
 
 ## Tests
 
@@ -161,15 +171,17 @@ PYTHONPATH=src python -m pytest tests/ -q \
   --ignore=tests/test_corpus.py --ignore=tests/test_ingestion.py
 ```
 
-The observed filtered run produced 261 passed and 1 skipped. The full run had 15 dataset-dependent setup errors due to missing metadata. Confirm those tests against the real corpus before claiming a full pass.
+On the final integration branch the filtered run gives 302 passed and 2 skipped (Python 3.13); the CI selection passes on Python 3.11. `tests/integration/` drives the real web API, engine and graphs with a scripted model: all four routes, clarification and resume, approve, reject, requested changes, insufficient evidence, withheld answers and both model configurations. The 15 corpus and ingestion tests need the original corpus and metadata; confirm them against the real corpus before claiming a full pass.
 
 ## Team contributions
 
-- **Member 1:** corpus ingestion, query transformation, training dataset preparation, shared state and main orchestration/routing.
-- **Member 2:** embeddings, retrieval, agentic retrieval loop, retrieval evaluation, PEFT training and adapter release.
+- **Member 1:** corpus ingestion, cleaning and chunking with quality checks, query transformation (`transform_query`), shared `ResearchState` and route contract, ingestion documentation and the PEFT dataset builder.
+- **Member 2:** embeddings, ChromaDB index and retrieval, agentic retrieval loop, retrieval evaluation (gold and hard sets), main orchestration graph and routing, PEFT dataset build and handover, QLoRA training, adapter release and base-versus-adapter scoring, final integration checks.
 - **Member 3 (Farida):** baseline generation, evidence prompts and citations, hybrid verification, answer revision, human review, comparative evaluations, adapter integration and the web platform.
-- **Member 4:** confirm documented role and contributions with the team before publication.
+- **Member 4:** no commits or pull requests in the repository history; confirm the role and contributions with the team before publication.
+
+Contributions follow the project documentation and the repository's pull-request and file history.
 
 ## Limitations
 
-The corpus is finite and PDF extraction can distort tables, equations and headers. Retrieval grading is heuristic; semantic verification can miss incompleteness or unsupported statements. The model may copy evidence, produce weak citations or abstain excessively. Human approval is essential to the verified workflow, not a guarantee of truth. Live model switching and persistent cross-restart review checkpoints need final confirmation or future work.
+The corpus is finite and PDF extraction can distort tables, equations and headers. Retrieval grading is heuristic; semantic verification can miss incompleteness or unsupported statements, and a verifier reply that stays unreadable after one retry withholds the answer. The model may copy evidence, produce weak citations or abstain excessively. Human approval is essential to the verified workflow, not a guarantee of truth. Live model switching and persistent cross-restart review checkpoints need final confirmation or future work.

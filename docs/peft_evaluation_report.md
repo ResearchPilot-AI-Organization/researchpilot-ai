@@ -110,7 +110,9 @@ The original results are stored under:
 - `eval/results/peft_comparison/20261219T1128966564Z/` (standard)
 - `eval/results/peft_comparison/20261219T1112941348Z/` (hard)
 
-Each contains `answers.jsonl`, `summary.json` and the subsequently calculated `metrics_summary.json`. Retain the run identifiers and both model configurations when reporting results.
+Each contains `answers.jsonl`, `summary.json` and the subsequently calculated `metrics_summary.json`. Retain the run identifiers and both model configurations when reporting results. Commit both folders under `eval/results/peft_comparison/` so the results can be reproduced from the repository.
+
+An independent repeat of the standard comparison, run on a second machine with the same adapter and questions, is committed as `eval/results/peft_comparison/20261219T1137292995Z/` and scored with `scripts/score_peft_comparison.py` (`comparison.md`, `metrics.json`). It shows the same direction: grounded rate 91.7% (base) versus 75.0% (adapter), a 16.7-point drop, with no abstentions and no invalid citation markers in either configuration. The Evaluation page shows the newest committed run.
 
 ## 8. Conclusion
 

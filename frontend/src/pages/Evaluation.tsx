@@ -104,7 +104,7 @@ function Questions({ set, run }: { set: SetName; run: string | null }) {
   return (
     <section className="card wide">
       <h2>Where the extra time went, question by question</h2>
-      {!run ? <p className="note">The saved answers are not on this computer. They are created by scripts/compare_rag_pipelines.py and stay out of Git.</p> : (
+      {!run ? <p className="note">The saved answers are not in this copy of the project. They are created by scripts/compare_rag_pipelines.py and appear here once the run folder is committed under eval/results/pipeline_comparison.</p> : (
         <>
           <p className="note">The line runs from agentic RAG to the verified pipeline. Dark lines are questions the AI had to correct. Select one to read the three answers. Saved run {run}.</p>
           <ul className="strip">{timed.map((x) => { const a = x.results.agentic!.latency_s!, b = x.results.verified!.latency_s!, n = x.results.verified!.revisions; return (
