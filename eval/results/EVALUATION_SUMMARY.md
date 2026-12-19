@@ -17,7 +17,7 @@ _Run 20261218T204832Z · embedding `BAAI/bge-small-en-v1.5` · LLM `Qwen/Qwen2.5
 | hard | agentic loop (Member 1 transform) | True | 0.179 | 0.207 | 0.361 | 0.552 |
 | hard | agentic loop (rule-based rewrite) | True | 0.181 | 0.214 | 0.366 | 0.552 |
 
-**retry_on_partial:** no measurable gain; keep false (hard Recall@5 0.173->0.179, MRR 0.366->0.361; gold Recall@5 0.520->0.535, MRR 0.726->0.714).
+**retry_on_partial:** keep false; small observed recall gains with the Member 1 transformer were accompanied by lower MRR, and no statistically established improvement was demonstrated (hard Recall@5 0.173->0.179, MRR 0.366->0.361; gold Recall@5 0.520->0.535, MRR 0.726->0.714).
 
 Configured loop on the hard set: accepted first time 97%, mean retries 0.034, evidence {'partial': 18, 'sufficient': 11}.
 
@@ -44,7 +44,7 @@ Per-question tables: `comparison.md` in each `eval/results/agentic_rag/<run>/` f
 - [x] baseline/agentic: question file unchanged since the run
 - [x] baseline/agentic: comparison.md has a row for every question
 - [x] hard/agentic: traditional and agentic answered the same question ids (29)
-- [x] hard/agentic: all 29 questions answered
+- [x] hard/agentic: all 29 question IDs processed (including flagged abstentions)
 - [x] hard/agentic: no errors
 - [x] hard/agentic: question file unchanged since the run
 - [x] hard/agentic: comparison.md has a row for every question

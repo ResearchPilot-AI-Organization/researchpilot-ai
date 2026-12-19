@@ -88,7 +88,7 @@ The relatively high proportion of abstention examples in the training dataset ma
 
 This evaluation uses small question sets and automatic structural indicators. Citation presence does not prove correct citation-to-claim alignment, and the pipeline's grounded flag does not independently establish scientific faithfulness. No separate human or external judge evaluation of all PEFT outputs has yet been established, and no confidence intervals or significance tests are reported.
 
-The base model is recommended as the default for the current demonstration, while retaining the trained adapter as an optional configuration. This recommendation is based on the measured grounded and abstention rates, not a claim that the base model is universally more accurate. Hybrid verification and human approval remain important safeguards.
+The base model is recommended as the default for the current demonstration, while retaining the trained adapter as an optional configuration. With the adapter and required dependencies installed, the question-box Model selector allows either configuration per question without restarting the server (see [UI documentation](ui.md)). This recommendation is based on the measured grounded and abstention rates, not a claim that the base model is universally more accurate. Hybrid verification and human approval remain important safeguards.
 
 Future improvements include auditing abstention labels and dataset balance, checking training/evaluation overlap, comparing all pipeline/model combinations under matched evidence, expanding held-out evaluation, and assessing semantic faithfulness, citation correctness and appropriate abstention with an independent rubric.
 
@@ -110,9 +110,9 @@ The original results are stored under:
 - `eval/results/peft_comparison/20261219T1128966564Z/` (standard)
 - `eval/results/peft_comparison/20261219T1112941348Z/` (hard)
 
-Each contains `answers.jsonl`, `summary.json` and the subsequently calculated `metrics_summary.json`. Retain the run identifiers and both model configurations when reporting results. Commit both folders under `eval/results/peft_comparison/` so the results can be reproduced from the repository.
+Each contains `answers.jsonl`, `summary.json` and the subsequently calculated `metrics_summary.json`. Retain the run identifiers and both model configurations when reporting results. Both folders are tracked under `eval/results/peft_comparison/`, so the recorded outputs and metrics can be inspected from a fresh clone.
 
-An independent repeat of the standard comparison, run on a second machine with the same adapter and questions, is committed as `eval/results/peft_comparison/20261219T1137292995Z/` and scored with `scripts/score_peft_comparison.py` (`comparison.md`, `metrics.json`). It shows the same direction: grounded rate 91.7% (base) versus 75.0% (adapter), a 16.7-point drop, with no abstentions and no invalid citation markers in either configuration. The Evaluation page shows the newest committed run.
+An independent repeat of the standard comparison, run on a second machine with the same adapter and questions, is committed as `eval/results/peft_comparison/20261219T1137292995Z/` and scored with `scripts/score_peft_comparison.py` (`comparison.md`, `metrics.json`). It shows the same direction: grounded rate 91.7% (base) versus 75.0% (adapter), a 16.7-point drop, with no abstentions and no invalid citation markers in either configuration. The Evaluation page selects the newest complete run per question set. Its answered-only citation coverage excludes flagged abstentions: on the recorded hard run, 21/23 base answers and 12/13 adapter answers contain resolved citations. The all-output coverage in this report is 24/29 and 28/29 respectively; these denominators must not be mixed.
 
 ## 8. Conclusion
 
