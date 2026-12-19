@@ -1,0 +1,53 @@
+{
+  "created": "2026-12-18T23:29:26",
+  "source": "/content/peft/dataset.jsonl",
+  "files": {
+    "train.jsonl": {
+      "examples": 192,
+      "sha256": "21afd37a4eaa50c5f96c157e6304d795a55bdb66cf6ba2cdb3c87b38f018e1f3"
+    },
+    "val.jsonl": {
+      "examples": 23,
+      "sha256": "b1bfd415695e3e6940c4e65fc37f06e5634dc777d5859991acca1faf1c117a80"
+    }
+  },
+  "split": "paper-grouped, domain-stratified",
+  "teachers": [
+    "Qwen/Qwen2.5-3B-Instruct"
+  ],
+  "validation": {
+    "ok": true,
+    "errors": [],
+    "warnings": []
+  },
+  "stats": {
+    "train": {
+      "n": 192,
+      "chat_format": 0,
+      "structured": 192,
+      "insufficient_share": 0.641,
+      "mean_passages": 5.0,
+      "mean_distinct_citations": 2.47,
+      "domains": {
+        "Agentic AI": 61,
+        "LLM": 70,
+        "RAG": 61
+      },
+      "papers": 119
+    },
+    "val": {
+      "n": 23,
+      "chat_format": 0,
+      "structured": 23,
+      "insufficient_share": 0.696,
+      "mean_passages": 5.0,
+      "mean_distinct_citations": 2.65,
+      "domains": {
+        "Agentic AI": 8,
+        "LLM": 8,
+        "RAG": 7
+      },
+      "papers": 13
+    }
+  }
+}

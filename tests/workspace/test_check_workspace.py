@@ -77,6 +77,18 @@ def test_staged_data_large_and_stray_files(repo):
     assert any(m.startswith("python:") and "stray" in m for m in res.warn)
 
 
+def test_peft_handover_files_may_be_committed(repo):
+    git(repo, "checkout", "-qb", "feature/x")
+    (repo / "data/peft").mkdir(parents=True)
+    for name in ["train.jsonl", "val.jsonl", "handover_manifest.json", "HANDOVER.md", "dataset.jsonl"]:
+        (repo / "data/peft" / name).write_text("{}\n")
+    git(repo, "add", "-f", "data/peft")
+    res = _load(repo).check(member=2, fetch=False)
+    flagged = " ".join(res.fail)
+    assert "data/peft/train.jsonl" not in flagged and "data/peft/handover_manifest.json" not in flagged
+    assert "data/peft/dataset.jsonl" in flagged                     # the raw build still stays out
+
+
 def test_nested_clone_fails(repo):
     git(repo, "checkout", "-qb", "feature/x")
     (repo / "researchpilot-ai" / ".git").mkdir(parents=True)
