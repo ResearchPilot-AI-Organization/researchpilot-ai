@@ -4,6 +4,8 @@ Evidence-grounded scientific question answering for large language models (LLMs)
 
 **Repository:** https://github.com/ResearchPilot-AI-Organization/researchpilot-ai
 
+**[Final technical report (PDF)](docs/ResearchPilot_AI_Final_Report.pdf)**
+
 ## Architecture
 
 ```mermaid
@@ -59,7 +61,7 @@ These diagrams summarize the logical workflow rather than literal LangGraph node
 | Retrieval chunks | 15,495 |
 | Chunk size / overlap | 1,000 / 200 characters |
 
-Default retrieval uses BAAI/bge-small-en-v1.5, ChromaDB, and top-k=5. The documented configuration allows up to 2 retrieval retries. The verification/review workflow tracks separate automated and human revision budgets. Relevant configuration and shared contracts are in `configs/retrieval.json` and `src/researchpilot/contracts.py`.
+Default retrieval uses BAAI/bge-small-en-v1.5 without paper titles in the embedding, ChromaDB, and top-k=5. The documented configuration allows up to 2 retrieval retries. The verification/review workflow tracks separate automated and human revision budgets. Relevant configuration and shared contracts are in `configs/retrieval.json` and `src/researchpilot/contracts.py`.
 
 ## Setup (macOS/Linux)
 
@@ -124,6 +126,8 @@ Then choose the model for each question with the **Model** selector in the quest
 
 ## Evaluation
 
+On the 29 labelled gold retrieval queries, Recall@5 was 52.0%, Precision@5 53.8%, MRR@10 0.726 and Hit@5 96.6% (28/29). On the 29 vague rewrites of those queries, Recall@5 was 17.3% and Hit@5 51.7%. The configured agentic loop matched single-shot search on both sets; retrying on partial evidence yielded small recall gains with lower MRR for the Member 1 transformer, so it remains disabled. See [retrieval report](eval/results/RETRIEVAL_REPORT.md) and [retry experiment](eval/results/EVALUATION_SUMMARY.md). The separate 142 known-item smoke queries use a different evaluation protocol.
+
 The final standard comparison comprises 12 questions per pipeline. Scores below are recorded operational metrics, not proof of scientific correctness.
 
 | Metric | Traditional RAG | Agentic RAG | Verified agentic RAG |
@@ -133,7 +137,7 @@ The final standard comparison comprises 12 questions per pipeline. Scores below 
 | Mean latency (s) | 8.681 | 8.470 | 14.004 |
 | Answer revisions | 0 | 0 | 3 |
 
-Base/PEFT evaluation: 12 standard and 29 hard questions per model; 82 outputs and zero execution errors.
+Base/PEFT evaluation: 12 standard and 29 hard questions per model; 82 outputs and zero execution errors. Here citation coverage uses all outputs, including refusals; the three-pipeline comparison uses answered questions only.
 
 | Metric | Standard base | Standard PEFT | Hard base | Hard PEFT |
 |---|---:|---:|---:|---:|
@@ -145,9 +149,9 @@ Base/PEFT evaluation: 12 standard and 29 hard questions per model; 82 outputs an
 
 The adapter has mixed results. Greater citation coverage is not equivalent to higher scientific faithfulness. High abstention rates require an evidence-aware review. See `docs/peft_evaluation_report.md`. An independent repeat of the standard comparison is committed in `eval/results/peft_comparison/20261219T1137292995Z/` (scored with `scripts/score_peft_comparison.py`): grounded answers fell from 91.7% to 75.0% with the adapter, the same 16.7-point drop.
 
-On the 29 hard questions, verification raised citation coverage of answered questions from 91.3% to 100% (14 automated revisions) at about twice the latency; see `docs/rag_pipeline_evaluation.md`, section 15.
+On the 29 hard questions, verification raised citation coverage of answered questions from 91.3% (21/23) to 100% (23/23), with 14 automated revisions and about twice the mean latency. Across the 41 prompts and three pipelines (123 records), the verified pipeline returned 35 cited answers and withheld six hard-query answers (five verification failures, one other insufficient-evidence outcome). Faithfulness did not improve. See [pipeline evaluation](docs/rag_pipeline_evaluation.md), section 15.
 
-**Evaluation page after a fresh clone.** The headline tables come from `docs/rag_pipeline_evaluation.md` and the base-versus-adapter results from `eval/results/peft_comparison/`. Question-by-question answers need the run folders written by `scripts/compare_rag_pipelines.py` (one per question set) to be committed under `eval/results/pipeline_comparison/`. Check what a clone shows with:
+**Evaluation page after a fresh clone.** The headline tables come from `docs/rag_pipeline_evaluation.md` and the base-versus-adapter results from `eval/results/peft_comparison/`. Question-by-question answers are tracked under `eval/results/pipeline_comparison/20261218T172319859226Z/` (standard) and `eval/results/pipeline_comparison/20261218T190746622359Z/` (hard). Check what a clone shows with:
 
 ```bash
 PYTHONPATH=src python scripts/check_evaluation_artifacts.py --tracked
@@ -169,7 +173,7 @@ PYTHONPATH=src python -m pytest tests/ -q \
   --ignore=tests/test_corpus.py --ignore=tests/test_ingestion.py
 ```
 
-On the final integration branch the filtered run gives 302 passed and 2 skipped (Python 3.13); the CI selection passes on Python 3.11. `tests/integration/` drives the real web API, engine and graphs with a scripted model: all four routes, clarification and resume, approve, reject, requested changes, insufficient evidence, withheld answers and both model configurations. The 15 corpus and ingestion tests need the original corpus and metadata; confirm them against the real corpus before claiming a full pass.
+The recorded filtered integration run gave 302 passed and 2 skipped (Python 3.13), before the model selector was merged. `tests/test_model_switch.py` covers the later selector. This historical count is not a fresh test run against the latest main; CI uses Python 3.11. `tests/integration/` drives the real web API, engine and graphs with a scripted model: all four routes, clarification and resume, approve, reject, requested changes, insufficient evidence, withheld answers and both model configurations. The 15 corpus and ingestion tests need the original corpus and metadata; confirm them against the real corpus before claiming a full pass.
 
 ## Team contributions
 

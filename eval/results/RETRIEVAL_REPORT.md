@@ -6,7 +6,7 @@ _Generated 2026-12-18T22:49:02 · Member 2 (Retrieval & Agentic Workflow)_
 
 On the **gold** set (29 queries), single-shot semantic search reaches **Recall@5 = 0.520**, **Precision@5 = 0.538** and **MRR = 0.726** (Hit@5 = 0.966). The agentic retrieval loop (assessment → conditional rewrite → bounded retry) reaches Recall@5 = 0.520, Precision@5 = 0.538 and MRR = 0.726. Median end-to-end latency of the loop is 17.84 ms (p95 23.61 ms).
 
-On the **hard** set (29 vague or abbreviated rewordings of the gold questions, same relevance labels), single-shot Recall@5 is 0.173; the best method is **single-shot** (Recall@5 = 0.173, MRR = 0.366).
+On the **hard** set (29 vague or abbreviated rewordings of the gold questions, same relevance labels), single-shot Recall@5 is 0.173; the selected configuration ties single-shot search (Recall@5 = 0.173, MRR = 0.366). Enabling retry on partial increases recall slightly in the separate ablation, with mixed MRR results; the final configuration keeps it disabled (see [evaluation summary](EVALUATION_SUMMARY.md)).
 
 ## 2. Final retrieval configuration
 

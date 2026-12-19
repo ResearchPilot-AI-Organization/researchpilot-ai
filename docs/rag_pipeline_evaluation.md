@@ -551,3 +551,11 @@ quality dimension and introduced additional latency.
 Across the standard and hard-query experiments, a
 total of 41 questions and 123 pipeline outputs were
 evaluated.
+
+### 15.1 Recorded artifacts and outcome accounting
+
+The standard and hard runs are tracked in `eval/results/pipeline_comparison/20261218T172319859226Z/` (36 records) and `eval/results/pipeline_comparison/20261218T190746622359Z/` (87 records). The verified pipeline returned 35 cited answers (12 standard and 23 hard) and withheld six hard-query answers: five were flagged as verification failures (one also flagged insufficient evidence), and one other was flagged insufficient evidence. These are distinct withheld outcomes, not six additional verification failures.
+
+In the saved hard run, the question “does RAG stop hallucinations” underwent two answer revisions and the final verification flagged missing citations. An earlier live UI demonstration of an indirect answer is a separate observation, not the final saved verdict. Neither is evidence that parsing failed.
+
+The hard-set citation coverage denominator is 23 answered questions, not 29 processed questions. Verification improved citation coverage and citation correctness but did not improve measured faithfulness. The base/adapter comparison in [the PEFT evaluation](peft_evaluation_report.md) instead reports citation coverage across all outputs, including refusals; do not compare these percentages as though the denominators were identical.
