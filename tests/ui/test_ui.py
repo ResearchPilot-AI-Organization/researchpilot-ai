@@ -275,3 +275,73 @@ def test_website_export_uses_recorded_runs_and_short_excerpts(tmp_path):
     saved = json.loads((out / "snapshot/runs/r1.json").read_text(encoding="utf-8"))
     assert len(saved[0]["response"]["evidence"][0]["text"]) <= 302
     assert "RP_SNAPSHOT = true" in (out / "index.html").read_text(encoding="utf-8")
+
+
+# ----------------------------------------------------------------- model selector
+class ScriptedSwitch:
+    """Stands in for ModelSwitch: two scripted models, and a record of every switch."""
+
+    adapter_name = "test-adapter"
+
+    def __init__(self, base, adapter, problem=None):
+        self.llms, self._problem, self.current, self.used = {"base": base, "adapter": adapter}, problem, "base", []
+
+    def problem(self):
+        return self._problem
+
+    def options(self):
+        return [{"id": "base", "name": "b", "available": True, "problem": None},
+                {"id": "adapter", "name": "a", "available": not self._problem, "problem": self._problem}]
+
+    def use(self, choice):
+        self.current = choice
+        self.used.append(choice)
+        return self.llms[choice]
+
+    def active(self):
+        return self.current
+
+
+def make_switch(base, adapter, problem=None):
+    cfg = RetrievalConfig.from_file(ROOT / "configs/retrieval.json")
+    switch = ScriptedSwitch(FakeListChatModel(responses=base), FakeListChatModel(responses=adapter), problem)
+    engine = Engine(lambda _: ScriptedRetriever(0.9), lambda: switch.llms["base"], cfg, switch_factory=lambda _: switch)
+    engine.load()
+    return TestClient(create_app(engine, ROOT)), engine, switch
+
+
+def choose(client, engine, until, **body):
+    r = client.post("/api/runs", json={"question": "What is RAG?", **body})
+    assert r.status_code == 201, r.text
+    return wait(engine, r.json()["id"], *until)
+
+
+def test_base_model_is_the_default_and_the_choice_is_recorded():
+    client, engine, _ = make_switch(["Base [1]."], ["Adapter [1]."])
+    for body, answer, model in (({}, "Base [1].", "base"), ({"model": "adapter"}, "Adapter [1].", "adapter")):
+        run = choose(client, engine, ("done",), pipeline="agentic", **body)
+        assert run.events[-1]["response"]["answer"] == answer
+        assert next(e for e in run.events if e["type"] == "model")["active"] == model
+        assert run.summary()["model"] == model
+
+
+def test_a_paused_run_continues_with_its_own_model():
+    client, engine, switch = make_switch(["Base draft [1].", PASS, "Base revised [1].", PASS], ["Adapter [1]."])
+    paused = choose(client, engine, ("paused",))
+    choose(client, engine, ("done",), pipeline="agentic", model="adapter")      # another question in between
+    assert switch.active() == "adapter"
+    assert decide(client, paused, action="request_changes", feedback="More detail").status_code == 200
+    for _ in range(300):
+        if paused.pause and paused.pause.get("human_revisions") == 1:
+            break
+        time.sleep(0.02)
+    assert switch.used == ["base", "adapter", "base"]
+    assert paused.pause["response"]["answer"] == "Base revised [1]."
+
+
+def test_unavailable_adapter_is_refused_with_the_reason():
+    client, engine, _ = make_switch(["Base [1]."], ["x"], problem="The adapter files are not in adapters/x.")
+    r = client.post("/api/runs", json={"question": "What is RAG?", "model": "adapter"})
+    assert r.status_code == 409 and "adapters/x" in r.json()["detail"]
+    assert not engine.runs
+    assert client.post("/api/runs", json={"question": "What is RAG?", "model": "other"}).status_code == 422

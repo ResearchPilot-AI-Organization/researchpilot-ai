@@ -7,6 +7,7 @@ import { PaperMap } from "../components/PaperMap";
 import { RouteMap } from "../components/RouteMap";
 import { RunHeader, RunLinks } from "../components/RunHeader";
 import { Skyline } from "../components/Skyline";
+import { Topics } from "../components/Topics";
 import { useLab, useRun } from "../lab";
 import { explain, focusStation } from "../run";
 import { useProbes } from "./Observatory";
@@ -29,8 +30,8 @@ function Ask() {
   return (
     <main className="ask-page deck">
       <div className="ask-main">
-        <h1>What do you want to know?</h1>
-        <p className="lead">Ask about large language models, RAG or agentic AI. Answers come only from the {papers.length || 162} indexed papers.</p>
+        <h1>Question {papers.length || 162} AI papers at once</h1>
+        <Topics papers={papers} />
         {SNAPSHOT ? <p className="lead">This website shows recorded runs. Open one from the list to explore it.</p> : <AskBox status={status} onStart={start} value={q} onValue={setQ} />}
         <ul className="examples" aria-label="Example questions">
           {EXAMPLES.map((e) => <li key={e.q}><button type="button" onClick={() => { setQ(e.q); document.getElementById("question")?.focus(); }}><span>{e.q}</span><small>{e.note}</small></button></li>)}

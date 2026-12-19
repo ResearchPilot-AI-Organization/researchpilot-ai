@@ -24,6 +24,7 @@ STATIC = Path(__file__).with_name("static")
 class NewRun(BaseModel):
     question: str = Field(max_length=1000)
     pipeline: Literal["verified", "agentic", "traditional"] = "verified"
+    model: Literal["base", "adapter"] = "base"
 
 
 class Decision(BaseModel):
@@ -109,7 +110,7 @@ def create_app(engine: Engine | None = None, root: Path = ROOT) -> FastAPI:
     @app.post("/api/runs", status_code=201)
     def start_run(body: NewRun) -> dict[str, Any]:
         try:
-            return engine.start(body.question, body.pipeline).summary()
+            return engine.start(body.question, body.pipeline, body.model).summary()
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         except RunConflict as exc:

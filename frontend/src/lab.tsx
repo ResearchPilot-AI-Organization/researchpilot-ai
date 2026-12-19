@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { api, follow } from "./api";
 import { buildView, type View } from "./run";
-import type { Paper, Pipeline, RunEvent, RunSummary, Space, Status } from "./types";
+import type { ModelChoice, Paper, Pipeline, RunEvent, RunSummary, Space, Status } from "./types";
 
 /** Data shared by every workspace: engine status, papers, the paper map and all runs. */
 interface Lab {
   status: Status | null; offline: boolean; papers: Paper[]; space: Space | null; runs: RunSummary[];
-  refresh: () => Promise<void>; start: (question: string, pipeline: Pipeline) => Promise<void>;
+  refresh: () => Promise<void>; start: (question: string, pipeline: Pipeline, model?: ModelChoice) => Promise<void>;
 }
 const LabContext = createContext<Lab | null>(null);
 export const useLab = () => useContext(LabContext)!;
@@ -31,8 +31,8 @@ export function LabProvider({ children }: { children: ReactNode }) {
   useEffect(() => { api.corpus().then(setPapers).catch(() => setOffline(true)); }, []);
   const indexOpen = !!status && !["starting", "index"].includes(status.phase);
   useEffect(() => { if (indexOpen) api.space().then(setSpace).catch(() => setSpace(null)); }, [indexOpen]);
-  const start = useCallback(async (question: string, pipeline: Pipeline) => {
-    const run = await api.start(question, pipeline);
+  const start = useCallback(async (question: string, pipeline: Pipeline, model: ModelChoice = "base") => {
+    const run = await api.start(question, pipeline, model);
     void refresh();
     location.hash = `#/studio/${run.id}`;
   }, [refresh]);

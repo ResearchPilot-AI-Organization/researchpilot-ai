@@ -7,6 +7,7 @@ export function RunHeader({ view: v, elapsed, children }: { view: View; elapsed:
     <div className="run-head">
       <div><h1>{v.question}</h1>{v.firstAsked && <p className="first-asked">You first asked “{v.firstAsked}”</p>}{children}</div>
       <dl className="counters">
+        {v.modelUsed && <div><dt>Model</dt><dd>{v.modelUsed}</dd></div>}
         <div><dt>Processing time</dt><dd>{(elapsed / 1000).toFixed(1)} s</dd></div>
         <Counter name="Search retries" used={v.counts.retries} max={L.search_retries} />
         <Counter name="AI revisions" used={v.counts.ai} max={L.ai_revisions} />

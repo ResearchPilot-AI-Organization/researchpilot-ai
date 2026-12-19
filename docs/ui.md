@@ -87,5 +87,21 @@ ask new questions, because the model runs locally. Passages are cut to short exc
 
 ## Fine-tuned model
 
-Set `RP_LLM_ADAPTER=path/to/adapter` before starting the app. The sidebar shows that the adapter is loaded.
-It is then used for every model step, including routing and verification.
+The question box has a **Model** selector. The base model is always the default, because it gave more grounded answers
+in our evaluation (`docs/peft_evaluation_report.md`).
+
+To make the adapter selectable, install PEFT (`python -m pip install "peft==0.22.0"`) and extract release `adapter-v1`
+into `adapters/qwen2.5-3b-researchpilot/`. Set `RP_LLM_ADAPTER` only if the folder is somewhere else. If something is
+missing, the option is disabled and the page says why.
+
+How the choice reaches the backend (`src/researchpilot/intelligence/model_switch.py`):
+
+1. The browser sends `model: "base"` or `"adapter"` with the question.
+2. The base weights are loaded once. Selecting the adapter attaches its LoRA layers the first time and then only turns
+   them on or off, so no restart and no second copy of the model is needed.
+3. The engine switches before every run and again before a paused run continues, so each run keeps its own model.
+4. The run records which model is active by reading the state of the LoRA layers. The page shows that recorded value.
+
+The selected model is used for every model step of the run: routing, writing, verification and revision.
+`tests/test_model_switch.py` checks on a real small Qwen2 network that each choice gives exactly the same text as that
+model loaded on its own.

@@ -1,6 +1,8 @@
 /** Shapes returned by the Python API (src/researchpilot/ui). */
 
 export type Pipeline = "verified" | "agentic" | "traditional";
+export type ModelChoice = "base" | "adapter";
+export interface ModelOption { id: ModelChoice; name: string; available: boolean; problem: string | null }
 export type Outcome = "approved" | "rejected" | "withheld" | "no_evidence" | "answered" | "direct" | "unclear";
 export type RunStatus = "running" | "paused" | "done" | "error" | "interrupted";
 
@@ -11,7 +13,7 @@ export interface Limits {
 export interface Status {
   phase: "snapshot" | "starting" | "index" | "model" | "ready" | "error";
   error: string | null; busy: boolean; model: string | null; adapter: string | null;
-  limits: Limits;
+  active_model?: ModelChoice; models?: ModelOption[]; limits: Limits;
 }
 export interface Paper { id: string; title: string; domain: string; subtopic: string; url: string; month: string | null }
 export interface Passage {
@@ -29,11 +31,11 @@ export interface Answer {
 }
 export interface RunSummary {
   id: string; question: string; pipeline: Pipeline; status: RunStatus;
-  outcome: Outcome | null; created_at: number; elapsed_ms: number;
+  outcome: Outcome | null; model?: ModelChoice | null; created_at: number; elapsed_ms: number;
 }
 /** One recorded event. Node events carry the node's own output in `data`. */
 export interface RunEvent {
-  seq: number; type: "started" | "node" | "routed" | "draft" | "paused" | "resumed" | "completed" | "error";
+  seq: number; type: "started" | "model" | "node" | "routed" | "draft" | "paused" | "resumed" | "completed" | "error";
   elapsed_ms: number; node?: string; phase?: "start" | "end"; nested?: boolean; parent?: string | null; interrupted?: boolean; ms?: number;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   data?: any; [key: string]: any;

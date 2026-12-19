@@ -17,6 +17,8 @@ export interface Step { station: StationId; title: string; detail: string; start
 export interface Attempt { query: string; grade?: string; score?: number; feedback?: string; passages: Passage[]; position: Vec3 | null }
 
 export interface View {
+  /** The model that really answered, as reported by the loaded network. Empty for older runs. */
+  modelUsed: string;
   question: string; firstAsked: string; pipeline: Pipeline; limits: Limits | null;
   query: string; route: string | null; routeReason: string | null; routeSource: string | null;
   stations: Record<StationId, Station>; current: StationId | null;
@@ -47,7 +49,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 export function buildView(events: RunEvent[], interrupted = false): View {
   const idle = (): Station => ({ state: "idle", note: "" });
   const v: View = {
-    question: "", firstAsked: "", pipeline: "verified", limits: null, query: "", route: null, routeReason: null, routeSource: null,
+    modelUsed: "", question: "", firstAsked: "", pipeline: "verified", limits: null, query: "", route: null, routeReason: null, routeSource: null,
     stations: {
       route: idle(), search: idle(), grade: idle(), rewrite: idle(), select: idle(), write: idle(), verify: idle(),
       revise: idle(), review: idle(), change: idle(), final: idle(),
@@ -64,6 +66,8 @@ export function buildView(events: RunEvent[], interrupted = false): View {
     if (e.type === "started") {
       v.question = e.question; v.pipeline = e.pipeline; v.limits = e.limits;
       if (e.pipeline !== "verified") s.route = { state: "missing", note: "Not used" };
+    } else if (e.type === "model") {
+      v.modelUsed = `${String(e.name).split("/").pop()}, ${e.active === "adapter" ? "with adapter" : "base"}`;
     } else if (e.type === "draft") {
       setAnswer(e.response);
     } else if (e.type === "error") {
@@ -241,7 +245,7 @@ export function explain(v: View, id: StationId): { title: string; why: string; f
         facts: [["Evidence", gradeName(v.evidenceStatus)], ["Passages", String(v.passages.length)], ["Papers", String(new Set(v.passages.map((p) => p.paper_id)).size)]] };
     case "write":
       return { title: "Drafted from the selected passages", why: "The model is told to cite a numbered passage for each claim and to use nothing else.",
-        facts: [["Model", v.answer?.model?.split("/").pop() ?? "Writing"], ...(v.steps.some((x) => x.station === "write") ? [["Time", seconds(v.steps.find((x) => x.station === "write")!.ms)] as [string, string]] : [])] };
+        facts: [["Model", v.modelUsed || (v.answer?.model?.split("/").pop() ?? "Writing")], ...(v.steps.some((x) => x.station === "write") ? [["Time", seconds(v.steps.find((x) => x.station === "write")!.ms)] as [string, string]] : [])] };
     case "verify": {
       const c = v.current === "verify" ? undefined : checks.at(-1);
       return { title: !c ? "Checking the draft" : c.passed ? (checks.length > 1 ? `Passed on check ${checks.length}` : "The draft passed") : "The draft has problems",
