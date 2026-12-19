@@ -4,8 +4,6 @@ Evidence-grounded scientific question answering for large language models (LLMs)
 
 **Repository:** https://github.com/ResearchPilot-AI-Organization/researchpilot-ai
 
-> Integration note: this README draft is based on the supplied documentation and observed runs. Review it against the final merged repository, preserve existing licensing and attribution, and confirm the dataset download location before publishing.
-
 ## Architecture
 
 ```mermaid
@@ -80,7 +78,7 @@ export PYTHONPATH=src
 
 ### Data and index
 
-Obtain the team's matching Chroma index export, or copy `data/processed/retrieval_chunks.json` from the shared corpus. Do not assume large PDFs, the dataset or the index are committed to Git.
+Obtain the matching Chroma index export, or copy `data/processed/retrieval_chunks.json` from the shared corpus. Do not assume large PDFs, the dataset or the index are committed to Git.
 
 With the processed dataset in place, build the index:
 
@@ -175,10 +173,9 @@ On the final integration branch the filtered run gives 302 passed and 2 skipped 
 
 ## Team contributions
 
-- **Member 1:** corpus ingestion, cleaning and chunking with quality checks, query transformation (`transform_query`), shared `ResearchState` and route contract, ingestion documentation and the PEFT dataset builder.
-- **Member 2:** embeddings, ChromaDB index and retrieval, agentic retrieval loop, retrieval evaluation (gold and hard sets), main orchestration graph and routing, PEFT dataset build and handover, QLoRA training, adapter release and base-versus-adapter scoring, final integration checks.
-- **Member 3 (Farida):** baseline generation, evidence prompts and citations, hybrid verification, answer revision, human review, comparative evaluations, adapter integration and the web platform.
-- **Member 4:** no commits or pull requests in the repository history; confirm the role and contributions with the team before publication.
+- **Member 1(Jana):** corpus ingestion, cleaning and chunking with quality checks, query transformation (`transform_query`), shared `ResearchState` and route contract, ingestion documentation and the PEFT dataset builder.
+- **Member 2(Eman):** embeddings, ChromaDB index and retrieval, agentic retrieval loop, retrieval evaluation (gold and hard sets), main orchestration graph and routing, PEFT dataset build and handover, QLoRA training, adapter release and base-versus-adapter scoring, final integration checks.
+- **Member 3:(Farida)** baseline generation, evidence prompts and citations, hybrid verification, answer revision, human review, comparative evaluations, adapter integration and the web platform.
 
 Contributions follow the project documentation and the repository's pull-request and file history.
 
