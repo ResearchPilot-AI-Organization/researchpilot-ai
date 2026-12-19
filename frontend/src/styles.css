@@ -298,3 +298,8 @@ a.btn { display: inline-flex; align-items: center; text-decoration: none; } .dec
 .first-asked { color: var(--on-deck-soft); margin-top: 6px; }
 .panel h3 { font-size: 15px; font-weight: 600; margin-top: 22px; color: var(--on-deck-soft); }
 .log { margin-top: 6px; max-height: 250px; overflow-y: auto; } .log button { width: 100%; display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px; text-align: left; border: 0; border-top: 1px solid #28327d; background: none; color: #fff; padding: 8px 4px; } .log button:hover { background: #222b75; } .log span { color: var(--on-deck-soft); font-size: 14px; overflow-wrap: anywhere; }
+.model-note { padding: 4px 16px 10px; color: var(--soft); font-size: 14px; max-width: 78ch; }
+.ask-row .btn { margin-left: auto; }
+.topics { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 24px 0 26px; } .topics li { display: flex; align-items: center; gap: 9px; background: var(--deck-raised); border-radius: 9px; padding: 9px 14px; line-height: 1.3; } .topics i { width: 13px; height: 13px; border-radius: 4px; flex: none; } .topics b { font-weight: 600; } .topics span { color: var(--on-deck-soft); font-size: 14px; }
+.hero .topics { max-width: 600px; margin-bottom: 0; }
+.whole { white-space: nowrap; } .hero h1 { font-size: clamp(34px, 5.4vw, 78px); }

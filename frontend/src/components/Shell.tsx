@@ -37,14 +37,14 @@ export function Shell({ page, id, children }: { page: string; id?: string; child
           <div className="recent">
             <h2>Runs</h2>
             <ul>{runs.slice(0, 12).map((r) => (
-              <li key={r.id}><a href={`#/${perRun ? page : "studio"}/${r.id}`} aria-current={r.id === id ? "true" : undefined}><i className={tone(r.status, r.outcome)} aria-hidden="true" /><span>{r.question}<small>{runLabel(r)}</small></span></a></li>
+              <li key={r.id}><a href={`#/${perRun ? page : "studio"}/${r.id}`} aria-current={r.id === id ? "true" : undefined}><i className={tone(r.status, r.outcome)} aria-hidden="true" /><span>{r.question}<small>{runLabel(r)}{r.model === "adapter" && ", adapter"}</small></span></a></li>
             ))}</ul>
           </div>
         )}
         <div className="engine">
           <i className={status?.phase === "ready" ? "ok" : status?.phase === "error" ? "bad" : "wait"} aria-hidden="true" />
           <span>{status ? (status.busy ? "Working on a question" : PHASE[status.phase]) : "Connecting"}
-            <small>{status?.model ? `${status.model.split("/").pop()}${status.adapter ? `, adapter ${status.adapter}` : ", base model"}` : SNAPSHOT ? "Made with a local model" : "Runs on this computer"}</small></span>
+            <small>{status?.model ? `${status.model.split("/").pop()}${status.active_model === "adapter" ? ", with adapter" : ", base model"}` : SNAPSHOT ? "Made with a local model" : "Runs on this computer"}</small></span>
         </div>
       </aside>
       <div className="workspace">

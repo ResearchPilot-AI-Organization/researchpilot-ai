@@ -27,7 +27,8 @@ from langgraph.types import Command
 
 from researchpilot.graph.answer_verification import MAX_REVISIONS
 from researchpilot.graph.orchestrator import build_research_assistant, initial_input
-from researchpilot.intelligence.model_factory import build_chat_model, model_name
+from researchpilot.intelligence.model_factory import DEFAULT_PROVIDER, build_chat_model, model_name
+from researchpilot.intelligence.model_switch import ADAPTER, BASE, CHOICES, ModelSwitch
 from researchpilot.retrieval.baseline import build_baseline_chain
 from researchpilot.retrieval.config import RetrievalConfig
 from researchpilot.retrieval.generation import build_agentic_rag, response_from_state
@@ -57,6 +58,8 @@ class Run:
     events: list[dict[str, Any]] = field(default_factory=list)
     pause: dict[str, Any] | None = None
     created_at: float = field(default_factory=time.time)
+    model: str | None = BASE                # base | adapter; None for runs saved before the selector existed
+    llm: Any = None
     # LangGraph thread of the paused workflow
     graph: Any = None
     config: dict[str, Any] = field(default_factory=dict)
@@ -84,7 +87,7 @@ class Run:
 
     def summary(self) -> dict[str, Any]:
         return {"id": self.id, "question": self.question, "pipeline": self.pipeline, "status": self.status,
-                "outcome": self.outcome, "created_at": self.created_at, "elapsed_ms": self.elapsed_ms}
+                "outcome": self.outcome, "model": self.model, "created_at": self.created_at, "elapsed_ms": self.elapsed_ms}
 
 
 # --------------------------------------------------------------------------- event payloads
@@ -144,15 +147,18 @@ def describe(node: str, result: Any, nested: bool = False) -> dict[str, Any]:
 class Engine:
     """Owns the retriever, the language model and all runs of this server process.
 
-    One local model serves every run, so runs execute one at a time.
+    One local model serves every run, so runs execute one at a time. Each run keeps the model it was
+    started with: the engine switches to it before every step, also when a paused run is resumed.
     """
 
     def __init__(self, retriever_factory: Callable[[RetrievalConfig], Any] | None = None,
                  llm_factory: Callable[[], Any] | None = None, cfg: RetrievalConfig | None = None,
-                 store: Path | None = None):
+                 store: Path | None = None, switch_factory: Callable[[Any], Any] = ModelSwitch):
         self.cfg = cfg or RetrievalConfig.from_env()
         self._retriever_factory = retriever_factory or self._default_retriever
-        self._llm_factory = llm_factory or build_chat_model
+        self._llm_factory = llm_factory or self._default_llm
+        self._switch_factory = switch_factory
+        self.models: Any = None              # ModelSwitch, once the language model is loaded
         self.store = store                   # folder for saved runs and the cached paper map
         self.space: PaperSpace | None = None
         self.retriever: Any = None
@@ -169,6 +175,12 @@ class Engine:
         from researchpilot.retrieval import get_retriever
         return get_retriever(cfg)
 
+    @staticmethod
+    def _default_llm() -> Any:
+        """Always load the base model. The adapter is attached only when someone selects it."""
+        local = (os.getenv("RP_LLM_PROVIDER") or DEFAULT_PROVIDER).lower() == "huggingface"
+        return build_chat_model(adapter_path="") if local else build_chat_model()
+
     # ----------------------------------------------------------------- loading
     def load(self) -> None:
         try:
@@ -177,6 +189,7 @@ class Engine:
             self.space = PaperSpace.build(self.retriever, self.store)
             self.phase = "model"
             self.llm = self._llm_factory()
+            self.models = self._switch_factory(self.llm)
             self.phase = "ready"
         except Exception as exc:  # noqa: BLE001 - reported by /api/status
             log.exception("could not load the research engine")
@@ -190,7 +203,8 @@ class Engine:
         return {"phase": self.phase, "error": self.error, "busy": self._busy.locked(),
                 "model": model_name(self.llm) if self.llm is not None else None,
                 "adapter": adapter.replace("\\", "/").rstrip("/").split("/")[-1] or None if adapter else None,
-                "limits": self.limits()}
+                "active_model": self.models.active() if self.models else BASE,
+                "models": self.models.options() if self.models else [], "limits": self.limits()}
 
     def limits(self) -> dict[str, Any]:
         return {"search_retries": self.cfg.max_retries, "ai_revisions": MAX_REVISIONS,
@@ -200,15 +214,19 @@ class Engine:
                 "top_k": self.cfg.default_top_k}
 
     # ----------------------------------------------------------------- public actions
-    def start(self, question: str, pipeline: str = "verified") -> Run:
+    def start(self, question: str, pipeline: str = "verified", model: str = BASE) -> Run:
         question = " ".join(question.split())
         if not question:
             raise ValueError("Enter a research question.")
         if pipeline not in PIPELINES:
             raise ValueError(f"Unknown pipeline '{pipeline}'.")
+        if model not in CHOICES:
+            raise ValueError(f"Unknown model '{model}'.")
         if self.phase != "ready":
             raise RunConflict("The research engine is still loading.")
-        run = Run(question, pipeline)
+        if model == ADAPTER and (problem := self.models.problem()):
+            raise RunConflict(f"The fine-tuned model is not available. {problem}")
+        run = Run(question, pipeline, model=model)
         self._launch(run, lambda: self._begin(run))
         self.runs[run.id] = run
         return run
@@ -244,8 +262,14 @@ class Engine:
         run.status = "running"
 
         def target() -> None:
-            run.start_clock()
             try:
+                if not run.events:
+                    run.emit("started", question=run.question, pipeline=run.pipeline, limits=self.limits(),
+                             model=model_name(self.llm))
+                run.llm = self.models.use(run.model)      # loading or switching is not counted as processing time
+                run.emit("model", active=self.models.active(), name=model_name(self.llm),
+                         adapter=self.models.adapter_name if run.model == ADAPTER else None)
+                run.start_clock()
                 work()
             except Exception as exc:  # noqa: BLE001 - shown to the user, the server keeps running
                 log.exception("run %s failed", run.id)
@@ -261,21 +285,19 @@ class Engine:
 
     # ----------------------------------------------------------------- workflow
     def _begin(self, run: Run) -> None:
-        run.emit("started", question=run.question, pipeline=run.pipeline, limits=self.limits(),
-                 model=model_name(self.llm))
         if run.pipeline == "traditional":
             response = self._traditional(run, run.question)
             self._complete(run, "no_evidence" if response.stop_reason == "no_evidence" else "answered",
                            response=response.model_dump(mode="json"))
         elif run.pipeline == "agentic":
-            state = self._stream(run, build_agentic_rag(self.retriever, self.llm, self.cfg),
+            state = self._stream(run, build_agentic_rag(self.retriever, run.llm, self.cfg),
                                  initial_state(run.question, top_k=self.cfg.default_top_k))
             response = response_from_state(state, model=model_name(self.llm))
             self._complete(run, "no_evidence" if response.stop_reason == "insufficient_retrieval" else "answered",
                            response=response.model_dump(mode="json"))
         else:
             # Rules route most questions; the local model decides only the ones the rules cannot.
-            run.graph = build_research_assistant(self.retriever, self.llm, self.cfg, router_llm=self.llm,
+            run.graph = build_research_assistant(self.retriever, run.llm, self.cfg, router_llm=run.llm,
                                                  max_clarifications=MAX_CLARIFICATIONS, max_revisions=MAX_REVISIONS,
                                                  max_human_revisions=MAX_HUMAN_REVISIONS)
             run.config = {"configurable": {"thread_id": run.id}}
@@ -332,7 +354,7 @@ class Engine:
                 return found
 
         retriever = TracedRetriever()
-        response = build_baseline_chain(retriever, self.llm, top_k=self.cfg.default_top_k).invoke({"query": question})
+        response = build_baseline_chain(retriever, run.llm, top_k=self.cfg.default_top_k).invoke({"query": question})
         run.emit("node", node="generate", phase="end", nested=False, ms=_ms(retriever.t1),
                  data={"answer": response.answer})
         return response
@@ -404,7 +426,8 @@ class Engine:
                 data = json.loads(path.read_text(encoding="utf-8"))
                 info = data["run"]
                 run = Run(info["question"], info["pipeline"], id=info["id"], status=info["status"],
-                          outcome=info["outcome"], events=data["events"], created_at=info["created_at"])
+                          outcome=info["outcome"], events=data["events"], created_at=info["created_at"],
+                          model=info.get("model"))
                 run._worked = info["elapsed_ms"] / 1000
                 if run.status in ("running", "paused"):  # its LangGraph checkpoint lived in the old process
                     run.status = "interrupted"

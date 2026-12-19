@@ -117,10 +117,10 @@ The local integration test used PEFT 0.22.0:
 python -m pip install "peft==0.22.0"
 mkdir -p adapters
 unzip /path/to/qwen2.5-3b-researchpilot-adapter.zip -d adapters/
-RP_LLM_ADAPTER=adapters/qwen2.5-3b-researchpilot python scripts/run_ui.py
+python scripts/run_ui.py
 ```
 
-Restart the server to switch back to base inference. Base Qwen remains the recommended default. Do not treat live in-UI model switching as implemented until its integration tests pass.
+Then choose the model for each question with the **Model** selector in the question box. Base Qwen is always the default and remains the recommendation. No restart is needed; `docs/ui.md` explains how the switch works.
 
 ## Evaluation
 
@@ -181,4 +181,4 @@ Contributions follow the project documentation and the repository's pull-request
 
 ## Limitations
 
-The corpus is finite and PDF extraction can distort tables, equations and headers. Retrieval grading is heuristic; semantic verification can miss incompleteness or unsupported statements, and a verifier reply that stays unreadable after one retry withholds the answer. The model may copy evidence, produce weak citations or abstain excessively. Human approval is essential to the verified workflow, not a guarantee of truth. Live model switching and persistent cross-restart review checkpoints need final confirmation or future work.
+The corpus is finite and PDF extraction can distort tables, equations and headers. Retrieval grading is heuristic; semantic verification can miss incompleteness or unsupported statements, and a verifier reply that stays unreadable after one retry withholds the answer. The model may copy evidence, produce weak citations or abstain excessively. Human approval is essential to the verified workflow, not a guarantee of truth. Persistent cross-restart review checkpoints are future work.

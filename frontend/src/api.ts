@@ -1,4 +1,4 @@
-import type { Evaluation, EvalQuestion, Paper, PaperDetail, Pipeline, RunEvent, RunSummary, SearchResult, Space, Status } from "./types";
+import type { Evaluation, EvalQuestion, ModelChoice, Paper, PaperDetail, Pipeline, RunEvent, RunSummary, SearchResult, Space, Status } from "./types";
 
 /** The exported website has no server: it reads recorded files instead (scripts/export_site.py). */
 export const SNAPSHOT = (window as unknown as { RP_SNAPSHOT?: boolean }).RP_SNAPSHOT === true;
@@ -24,7 +24,7 @@ export const api = {
   paper: (id: string) => request<PaperDetail>(`/api/papers/${id}`),
   search: (q: string, domain: string) => request<SearchResult>(`/api/search?q=${encodeURIComponent(q)}${domain ? `&domain=${encodeURIComponent(domain)}` : ""}`),
   runs: () => request<RunSummary[]>("/api/runs"),
-  start: (question: string, pipeline: Pipeline) => request<RunSummary>("/api/runs", { question, pipeline }),
+  start: (question: string, pipeline: Pipeline, model: ModelChoice) => request<RunSummary>("/api/runs", { question, pipeline, model }),
   resume: (id: string, body: { action?: string; feedback?: string; reply?: string }) =>
     request<RunSummary>(`/api/runs/${id}/resume`, body),
   evaluation: () => request<Evaluation>("/api/evaluation"),

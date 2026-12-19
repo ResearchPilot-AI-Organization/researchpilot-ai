@@ -5,6 +5,7 @@ import { MapKey, PaperMap } from "../components/PaperMap";
 import { RouteMap } from "../components/RouteMap";
 import { WORKSPACES } from "../components/Shell";
 import { Skyline } from "../components/Skyline";
+import { Topics } from "../components/Topics";
 import { useLab, useRun } from "../lab";
 import { buildView, explain, focusStation, runLabel } from "../run";
 import type { Evaluation } from "../types";
@@ -22,8 +23,9 @@ export function Landing() {
         <a className="btn human" href="#/studio">Open the lab</a></header>
       <section className="hero deck">
         <div className="hero-text">
-          <h1>Research answers that check themselves</h1>
-          <p className="lead">ResearchPilot searches {papers.length || 162} scientific papers, judges its own evidence, corrects its own drafts, and waits for you before anything is final.</p>
+          <h1>AI research, <span className="whole">cross-examined</span></h1>
+          <p className="lead">Ask one question. ResearchPilot searches {papers.length || 162} papers, challenges its own draft, and waits for your verdict.</p>
+          <Topics papers={papers} />
           <p className="hero-actions"><a className="btn human" href="#/studio">Ask a question</a><a className="btn ghost" href="#/evidence">Explore the papers</a></p>
         </div>
         <figure className="hero-map">
