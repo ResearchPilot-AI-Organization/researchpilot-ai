@@ -1,0 +1,58 @@
+{
+  "created": "2026-12-19T01:38:08",
+  "config": {
+    "base_model": "Qwen/Qwen2.5-3B-Instruct",
+    "method": "qlora",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ],
+    "learning_rate": 0.0002,
+    "epochs": 2.0,
+    "batch_size": 1,
+    "grad_accum": 8,
+    "max_len": 2048,
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.0,
+    "lr_scheduler": "cosine",
+    "eval_ratio": 0.1,
+    "seed": 42,
+    "logging_steps": 10,
+    "gradient_checkpointing": true,
+    "max_steps": -1
+  },
+  "dataset": {
+    "n_examples": 192,
+    "hash": "b18a259acbc44fbf",
+    "val_source": "file",
+    "val_hash": "a9865a1ffb21cbe9",
+    "train": 181,
+    "eval": 23,
+    "skipped_too_long": 11,
+    "max_tokens": 2042,
+    "mean_tokens": 1694.1
+  },
+  "metrics": {
+    "train_loss": 0.215,
+    "steps": 46,
+    "runtime_s": 6330.0,
+    "eval_loss": 0.1025
+  },
+  "trainable_params": 29933568,
+  "total_params": 1728606208,
+  "versions": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.16.0"
+  }
+}
