@@ -1,0 +1,32 @@
+{
+  "base_qwen": {
+    "n_questions": 12,
+    "n_answered": 12,
+    "n_errors": 0,
+    "grounded_rate": 0.917,
+    "insufficient_evidence_rate": 0.0,
+    "mean_citations": 1.92,
+    "mean_distinct_papers_cited": 1,
+    "invalid_citation_markers": 0,
+    "uncited_answers": 1,
+    "mean_answer_words": 109.1,
+    "mean_latency_s": 7.68
+  },
+  "peft_qwen": {
+    "n_questions": 12,
+    "n_answered": 12,
+    "n_errors": 0,
+    "grounded_rate": 0.75,
+    "insufficient_evidence_rate": 0.0,
+    "mean_citations": 1.33,
+    "mean_distinct_papers_cited": 0.92,
+    "invalid_citation_markers": 0,
+    "uncited_answers": 3,
+    "mean_answer_words": 100.7,
+    "mean_latency_s": 9.78
+  },
+  "abstention_changes": {
+    "newly_abstains": [],
+    "stops_abstaining": []
+  }
+}
