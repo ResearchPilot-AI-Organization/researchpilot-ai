@@ -42,6 +42,9 @@ OWNERS: list[tuple[str, int]] = [
 SHARED = {"src/researchpilot/contracts.py", ".gitignore", "src/researchpilot/__init__.py"}
 NEVER_COMMIT = ["data/*", "adapters/*", "*.zip", "*.safetensors", "*.bin", "*.pt", "*.sqlite3", "*/chroma/*",
                 "*.env", ".env*", "*/__pycache__/*"]
+# The PEFT dataset handover is small (about 1.5 MB) and versioned on purpose, so training can use the repo copy.
+COMMITTABLE_DATA = {"data/peft/train.jsonl", "data/peft/val.jsonl", "data/peft/handover_manifest.json",
+                    "data/peft/HANDOVER.md"}
 
 
 def owner(path: str) -> int | None:
@@ -120,7 +123,7 @@ def check(member: int = 2, fetch: bool = True, base: str = "origin/main") -> Res
         staged, unstaged = code[0], code[1]
         full = ROOT / path
         is_untracked = code == "??"
-        if any(fnmatch.fnmatch(path, pat) for pat in NEVER_COMMIT):
+        if path not in COMMITTABLE_DATA and any(fnmatch.fnmatch(path, pat) for pat in NEVER_COMMIT):
             (r.fail if staged not in " ?" else r.warn).append(
                 f"{path}: data/model/secret file {'is STAGED' if staged not in ' ?' else 'present'}; never commit it")
             continue
