@@ -1,0 +1,8 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "top_k": 5,
+  "questions_file": "eval/hard_questions.json",
+  "n_questions": 3,
+  "n_records": 9,
+  "n_errors": 0
+}

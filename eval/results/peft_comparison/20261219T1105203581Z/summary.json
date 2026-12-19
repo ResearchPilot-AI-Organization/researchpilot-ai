@@ -1,0 +1,8 @@
+{
+  "base_model": "Qwen/Qwen2.5-3B-Instruct",
+  "adapter": "adapters/qwen2.5-3b-researchpilot",
+  "questions_file": "eval/baseline_questions.json",
+  "n_questions": 1,
+  "n_records": 2,
+  "n_errors": 0
+}

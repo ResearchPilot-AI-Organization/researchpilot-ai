@@ -1,0 +1,7 @@
+{
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "top_k": 5,
+  "n_questions": 1,
+  "n_records": 3,
+  "n_errors": 0
+}

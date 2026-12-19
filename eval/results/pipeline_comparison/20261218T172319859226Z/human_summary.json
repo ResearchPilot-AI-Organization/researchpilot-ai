@@ -1,0 +1,23 @@
+{
+  "agentic_rag": {
+    "n_reviewed": 3,
+    "faithfulness": 1.667,
+    "citation_correctness": 0.667,
+    "completeness": 1,
+    "relevance": 2
+  },
+  "traditional_rag": {
+    "n_reviewed": 3,
+    "faithfulness": 1.667,
+    "citation_correctness": 0.667,
+    "completeness": 1,
+    "relevance": 2
+  },
+  "verified_agentic_rag": {
+    "n_reviewed": 3,
+    "faithfulness": 1.667,
+    "citation_correctness": 2,
+    "completeness": 1.667,
+    "relevance": 1.667
+  }
+}

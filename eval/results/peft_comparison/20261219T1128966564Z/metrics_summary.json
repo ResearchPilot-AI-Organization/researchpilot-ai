@@ -1,0 +1,20 @@
+{
+  "base_qwen": {
+    "n_questions": 12,
+    "execution_errors": 0,
+    "citation_coverage": 0.833,
+    "invalid_citation_markers": 0,
+    "grounded_rate": 0.833,
+    "abstention_rate": 0.0,
+    "mean_latency_s": 8.554
+  },
+  "peft_qwen": {
+    "n_questions": 12,
+    "execution_errors": 0,
+    "citation_coverage": 0.667,
+    "invalid_citation_markers": 0,
+    "grounded_rate": 0.667,
+    "abstention_rate": 0.0,
+    "mean_latency_s": 8.647
+  }
+}

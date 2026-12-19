@@ -1,0 +1,101 @@
+[
+  {
+    "id": "agent-01",
+    "pipeline": "traditional_rag",
+    "scores": {
+      "faithfulness": 2,
+      "citation_correctness": 0,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Supported and relevant answer, but lacks citations and an explicit Thought-Action-Observation explanation."
+  },
+  {
+    "id": "agent-01",
+    "pipeline": "agentic_rag",
+    "scores": {
+      "faithfulness": 2,
+      "citation_correctness": 0,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Supported and relevant answer, but lacks citations and an explicit Thought-Action-Observation explanation."
+  },
+  {
+    "id": "rag-02",
+    "pipeline": "traditional_rag",
+    "scores": {
+      "faithfulness": 1,
+      "citation_correctness": 0,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Relevant explanation of document evaluation and query refinement, but lacks citations, external retrieval, and appropriate uncertainty."
+  },
+  {
+    "id": "rag-02",
+    "pipeline": "agentic_rag",
+    "scores": {
+      "faithfulness": 1,
+      "citation_correctness": 0,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Relevant explanation of document evaluation and query refinement, but lacks citations, external retrieval, and appropriate uncertainty."
+  },
+  {
+    "id": "rag-02",
+    "pipeline": "verified_agentic_rag",
+    "scores": {
+      "faithfulness": 1,
+      "citation_correctness": 2,
+      "completeness": 2,
+      "relevance": 2
+    },
+    "notes": "Improved completeness and citation support, but still overstates the reliability of corrective retrieval."
+  },
+  {
+    "id": "agent-01",
+    "pipeline": "verified_agentic_rag",
+    "scores": {
+      "faithfulness": 2,
+      "citation_correctness": 2,
+      "completeness": 2,
+      "relevance": 1
+    },
+    "notes": "Improved citation support and completeness. Explains the reasoning-action-observation mechanism and its limitations, but contains unnecessary repetition."
+  },
+  {
+    "id": "llm-01",
+    "pipeline": "traditional_rag",
+    "scores": {
+      "faithfulness": 2,
+      "citation_correctness": 2,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Relevant and correctly cited, but incomplete explanation of the parameter reduction mechanism and frozen pretrained weights."
+  },
+  {
+    "id": "llm-01",
+    "pipeline": "agentic_rag",
+    "scores": {
+      "faithfulness": 2,
+      "citation_correctness": 2,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Relevant and correctly cited, but incomplete explanation of the parameter reduction mechanism and frozen pretrained weights."
+  },
+  {
+    "id": "llm-01",
+    "pipeline": "verified_agentic_rag",
+    "scores": {
+      "faithfulness": 2,
+      "citation_correctness": 2,
+      "completeness": 1,
+      "relevance": 2
+    },
+    "notes": "Relevant and correctly cited, but incomplete explanation of the parameter reduction mechanism and frozen pretrained weights."
+  }
+]
