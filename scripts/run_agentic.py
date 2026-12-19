@@ -54,30 +54,74 @@ def summarize_agentic(records: Sequence[dict[str, Any]], **run_info: Any) -> dic
     return summary
 
 
+
 def compare(agentic_dir: Path, baseline_dir: Path) -> str:
+    agentic_dir = Path(agentic_dir).resolve()
+    baseline_dir = Path(baseline_dir)
+
+    # Support both absolute paths and run IDs relative to baseline_rag.
+    if not baseline_dir.is_absolute():
+        baseline_dir = ROOT_DIR / "eval" / "results" / "baseline_rag" / baseline_dir
+
+    baseline_dir = baseline_dir.resolve()
+
+    if not (baseline_dir / "summary.json").is_file():
+        raise FileNotFoundError(
+            f"Baseline summary.json not found in: {baseline_dir}"
+        )
+
     a = json.loads((agentic_dir / "summary.json").read_text(encoding="utf-8"))
     b = json.loads((baseline_dir / "summary.json").read_text(encoding="utf-8"))
-    load = lambda d: {r["id"]: r for r in map(json.loads, (d / "answers.jsonl").read_text(encoding="utf-8").splitlines())  # noqa: E731
-                      if "error" not in r}
+
+    load = lambda d: {
+        r["id"]: r
+        for r in map(
+            json.loads,
+            (d / "answers.jsonl").read_text(encoding="utf-8").splitlines()
+        )
+        if "error" not in r
+    }
+
     ra, rb = load(agentic_dir), load(baseline_dir)
-    lines = [f"# Traditional RAG vs agentic RAG", "",
-             f"Baseline: `{baseline_dir.name}` ({b.get('model')}) · Agentic: `{agentic_dir.name}` ({a.get('model')})", "",
-             "| Metric | Traditional (A) | Agentic | Δ |", "|---|---|---|---|"]
+
+    lines = [
+        "# Traditional RAG vs agentic RAG", "",
+        f"Baseline: `{baseline_dir.name}` ({b.get('model')}) · "
+        f"Agentic: `{agentic_dir.name}` ({a.get('model')})", "",
+        "| Metric | Traditional (A) | Agentic | Δ |",
+        "|---|---|---|---|"
+    ]
+
     for k in COMPARE_KEYS:
         va, vb = a.get(k), b.get(k)
-        delta = f"{va - vb:+.3f}" if isinstance(va, (int, float)) and isinstance(vb, (int, float)) else "—"
+        delta = (
+            f"{va - vb:+.3f}"
+            if isinstance(va, (int, float)) and isinstance(vb, (int, float))
+            else "—"
+        )
         lines.append(f"| {k} | {vb} | {va} | {delta} |")
+
     for k in ("mean_retries", "retrieval_insufficient_rate", "mean_retrieval_ms"):
         if k in a:
             lines.append(f"| {k} | — | {a[k]} | — |")
-    lines += ["", "| id | baseline grounded | agentic grounded | baseline papers | agentic papers | retries |",
-              "|---|---|---|---|---|---|"]
+
+    lines += [
+        "",
+        "| id | baseline grounded | agentic grounded | baseline papers | agentic papers | retries |",
+        "|---|---|---|---|---|---|"
+    ]
+
     for qid in sorted(set(ra) & set(rb)):
         x, y = rb[qid], ra[qid]
-        lines.append(f"| {qid} | {x['grounded']} | {y['grounded']} | "
-                     f"{len({c['paper_id'] for c in x['citations']})} | {len({c['paper_id'] for c in y['citations']})} | "
-                     f"{y.get('agentic', {}).get('retries', '—')} |")
+        lines.append(
+            f"| {qid} | {x['grounded']} | {y['grounded']} | "
+            f"{len({c['paper_id'] for c in x['citations']})} | "
+            f"{len({c['paper_id'] for c in y['citations']})} | "
+            f"{y.get('agentic', {}).get('retries', '—')} |"
+        )
+
     return "\n".join(lines) + "\n"
+
 
 
 def run(questions, retriever, llm, top_k: int, out_dir: Path, cfg: RetrievalConfig,
